@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title + ' - Room Booking System' : 'Room Booking System' %></title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🏨 Room Booking</a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/bookings">Bookings</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error">
+        <h2>Error <%= error.status %></h2>
+        <p><%= error.message %></p>
+        <% if (error.details) { %>
+          <ul>
+            <% error.details.forEach(detail => { %>
+              <li><%= detail.msg %></li>
+            <% }); %>
+          </ul>
+        <% } %>
+        <a href="/" class="btn btn-primary">Go Home</a>
+      </div>
+    <% } else { %>
+      <%- body %>
+    <% } %>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; <%= new Date().getFullYear() %> Room Booking System. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>
+

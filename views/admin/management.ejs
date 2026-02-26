@@ -1,0 +1,80 @@
+<%- include('../partials/header') %>
+
+  <div class="page-header">
+    <h1>⚙️ Admin Management</h1>
+    <p>Manage all aspects of the booking system</p>
+  </div>
+
+  <!-- Quick Access Navigation -->
+  <div class="admin-quick-nav">
+    <a href="/admin/bookings" class="nav-item">
+      <div class="nav-icon">📋</div>
+      <div class="nav-label">Bookings</div>
+    </a>
+    <a href="/admin/rooms" class="nav-item">
+      <div class="nav-icon">🏨</div>
+      <div class="nav-label">Rooms</div>
+    </a>
+    <a href="/admin/users" class="nav-item">
+      <div class="nav-icon">👥</div>
+      <div class="nav-label">Users</div>
+    </a>
+    <a href="/admin/management" class="nav-item active">
+      <div class="nav-icon">⚙️</div>
+      <div class="nav-label">Management</div>
+    </a>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-content">
+        <h3><%= stats.totalUsers %></h3>
+        <p>Total Users</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🏨</div>
+      <div class="stat-content">
+        <h3><%= stats.totalRooms %></h3>
+        <p>Total Rooms</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📋</div>
+      <div class="stat-content">
+        <h3><%= stats.totalBookings %></h3>
+        <p>Total Bookings</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-content">
+        <h3><%= stats.activeBookings %></h3>
+        <p>Active Bookings</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="management-sections">
+    <div class="management-card">
+      <h2>📋 Bookings Management</h2>
+      <p>View, manage, and cancel bookings</p>
+      <a href="/admin/bookings" class="btn btn-primary">Manage Bookings</a>
+    </div>
+
+    <div class="management-card">
+      <h2>🏨 Rooms Management</h2>
+      <p>Add, edit, delete rooms and manage room features</p>
+      <a href="/admin/rooms" class="btn btn-primary">Manage Rooms</a>
+    </div>
+
+    <div class="management-card">
+      <h2>👥 Users Management</h2>
+      <p>View and manage customer accounts</p>
+      <a href="/admin/users" class="btn btn-primary">Manage Users</a>
+    </div>
+  </div>
+
+<%- include('../partials/footer') %>
+

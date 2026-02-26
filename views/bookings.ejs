@@ -1,0 +1,344 @@
+<%- include('partials/header') %>
+
+  <div class="page-header">
+    <h1>📊 Admin Dashboard</h1>
+    <p>Manage bookings, rooms, and users</p>
+  </div>
+
+  <!-- Quick Access Navigation -->
+  <div class="admin-quick-nav">
+    <a href="/admin/bookings" class="nav-item active">
+      <div class="nav-icon">📋</div>
+      <div class="nav-label">Bookings</div>
+    </a>
+    <a href="/admin/rooms" class="nav-item">
+      <div class="nav-icon">🏨</div>
+      <div class="nav-label">Rooms</div>
+    </a>
+    <a href="/admin/users" class="nav-item">
+      <div class="nav-icon">👥</div>
+      <div class="nav-label">Users</div>
+    </a>
+    <a href="/admin/management" class="nav-item">
+      <div class="nav-icon">⚙️</div>
+      <div class="nav-label">Management</div>
+    </a>
+  </div>
+
+  <div class="admin-section-header">
+    <h2>📋 Bookings Management</h2>
+    <div class="admin-section-actions">
+      <a href="/admin/rooms" class="btn btn-primary">🏨 Manage Rooms</a>
+      <a href="/admin/users" class="btn btn-secondary">👥 Manage Users</a>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid">
+    <div class="stat-card expandable" onclick="toggleStat(this)">
+      <div class="stat-icon">📋</div>
+      <div class="stat-content">
+        <h3><%= stats.total %></h3>
+        <p>Total Bookings</p>
+      </div>
+      <div class="stat-expand-icon">▼</div>
+      <div class="stat-details">
+        <p><strong>All bookings in the system</strong></p>
+        <p>Includes pending, confirmed, and cancelled bookings</p>
+      </div>
+    </div>
+    <div class="stat-card stat-confirmed expandable" onclick="toggleStat(this)">
+      <div class="stat-icon">✅</div>
+      <div class="stat-content">
+        <h3><%= stats.confirmed %></h3>
+        <p>Confirmed</p>
+      </div>
+      <div class="stat-expand-icon">▼</div>
+      <div class="stat-details">
+        <p><strong>Confirmed Bookings</strong></p>
+        <p>Bookings with completed payment</p>
+      </div>
+    </div>
+    <div class="stat-card stat-pending expandable" onclick="toggleStat(this)">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-content">
+        <h3><%= stats.pending %></h3>
+        <p>Pending</p>
+      </div>
+      <div class="stat-expand-icon">▼</div>
+      <div class="stat-details">
+        <p><strong>Pending Bookings</strong></p>
+        <p>Awaiting payment confirmation</p>
+      </div>
+    </div>
+    <div class="stat-card stat-cancelled expandable" onclick="toggleStat(this)">
+      <div class="stat-icon">❌</div>
+      <div class="stat-content">
+        <h3><%= stats.cancelled %></h3>
+        <p>Cancelled</p>
+      </div>
+      <div class="stat-expand-icon">▼</div>
+      <div class="stat-details">
+        <p><strong>Cancelled Bookings</strong></p>
+        <p>Bookings that have been cancelled</p>
+      </div>
+    </div>
+    <div class="stat-card stat-revenue expandable" onclick="toggleStat(this)">
+      <div class="stat-icon">💰</div>
+      <div class="stat-content">
+        <h3 class="revenue-amount">₹<%= typeof stats.totalRevenue === 'number' ? stats.totalRevenue.toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '0' %></h3>
+        <p>Total Revenue</p>
+      </div>
+      <div class="stat-expand-icon">▼</div>
+      <div class="stat-details">
+        <p><strong>Total Revenue from Confirmed Bookings</strong></p>
+        <p>₹<%= typeof stats.totalRevenue === 'number' ? stats.totalRevenue.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '0.00' %></p>
+        <p style="margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">
+          This includes only confirmed bookings with completed payments
+        </p>
+      </div>
+    </div>
+    <div class="stat-card stat-today expandable" onclick="toggleStat(this)">
+      <div class="stat-icon">📅</div>
+      <div class="stat-content">
+        <h3><%= stats.todayBookings %></h3>
+        <p>Today's Bookings</p>
+      </div>
+      <div class="stat-expand-icon">▼</div>
+      <div class="stat-details">
+        <p><strong>Bookings Created Today</strong></p>
+        <p>New bookings made today</p>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .stat-card.expandable {
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .stat-card.expandable:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-expand-icon {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      transition: transform 0.3s ease;
+    }
+
+    .stat-card.expanded .stat-expand-icon {
+      transform: rotate(180deg);
+    }
+
+    .stat-details {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      padding: 0 1rem;
+      background: rgba(0, 0, 0, 0.02);
+      border-radius: 0 0 8px 8px;
+      margin-top: 1rem;
+    }
+
+    .stat-card.expanded .stat-details {
+      max-height: 200px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+
+    .stat-details p {
+      margin: 0.5rem 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .stat-details p:first-child {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .revenue-amount {
+      word-break: break-word;
+      font-size: 1.5rem;
+      line-height: 1.2;
+    }
+
+    @media (max-width: 768px) {
+      .revenue-amount {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+
+  <script>
+    function toggleStat(card) {
+      // Close all other cards
+      document.querySelectorAll('.stat-card.expanded').forEach(otherCard => {
+        if (otherCard !== card) {
+          otherCard.classList.remove('expanded');
+        }
+      });
+      
+      // Toggle current card
+      card.classList.toggle('expanded');
+    }
+  </script>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <form method="GET" action="/admin/bookings" class="filters-form">
+      <div class="filter-group">
+        <label for="status">Status:</label>
+        <select name="status" id="status">
+          <option value="all" <%= filters.status === 'all' ? 'selected' : '' %>>All Status</option>
+          <option value="pending" <%= filters.status === 'pending' ? 'selected' : '' %>>Pending</option>
+          <option value="confirmed" <%= filters.status === 'confirmed' ? 'selected' : '' %>>Confirmed</option>
+          <option value="cancelled" <%= filters.status === 'cancelled' ? 'selected' : '' %>>Cancelled</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="search">Search:</label>
+        <input 
+          type="text" 
+          name="search" 
+          id="search" 
+          placeholder="Name, Email, or Phone"
+          value="<%= filters.search %>"
+        >
+      </div>
+
+      <div class="filter-group">
+        <label for="dateFrom">From Date:</label>
+        <input 
+          type="date" 
+          name="dateFrom" 
+          id="dateFrom"
+          value="<%= filters.dateFrom %>"
+        >
+      </div>
+
+      <div class="filter-group">
+        <label for="dateTo">To Date:</label>
+        <input 
+          type="date" 
+          name="dateTo" 
+          id="dateTo"
+          value="<%= filters.dateTo %>"
+        >
+      </div>
+
+      <div class="filter-group">
+        <label for="sortBy">Sort By:</label>
+        <select name="sortBy" id="sortBy">
+          <option value="date" <%= filters.sortBy === 'date' ? 'selected' : '' %>>Booking Date</option>
+          <option value="created" <%= filters.sortBy === 'created' ? 'selected' : '' %>>Created Date</option>
+          <option value="name" <%= filters.sortBy === 'name' ? 'selected' : '' %>>Guest Name</option>
+          <option value="amount" <%= filters.sortBy === 'amount' ? 'selected' : '' %>>Amount</option>
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">Apply Filters</button>
+        <a href="/bookings" class="btn btn-secondary">Clear</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Bookings Table -->
+  <div class="bookings-container">
+    <% if (bookings && bookings.length > 0) { %>
+      <div class="bookings-table-wrapper">
+        <table class="bookings-table">
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Guest Name</th>
+              <th>Contact</th>
+              <th>Room</th>
+              <th>Booking Date</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% bookings.forEach(booking => { %>
+              <tr class="booking-row status-<%= booking.status %>">
+                <td class="booking-id">
+                  <small><%= booking._id.toString().substring(0, 12) %>...</small>
+                </td>
+                <td><strong><%= booking.user %></strong></td>
+                <td>
+                  <% if (booking.email) { %>
+                    <div>📧 <%= booking.email %></div>
+                  <% } %>
+                  <% if (booking.phone) { %>
+                    <div>📱 <%= booking.phone %></div>
+                  <% } %>
+                  <% if (!booking.email && !booking.phone) { %>
+                    <span class="text-muted">No contact info</span>
+                  <% } %>
+                </td>
+                <td>
+                  <strong><%= booking.room ? booking.room.name : 'N/A' %></strong>
+                </td>
+                <td>
+                  <%= new Date(booking.date).toLocaleDateString('en-US', { 
+                    weekday: 'short', 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                  }) %>
+                </td>
+                <td class="amount-cell">
+                  <strong>₹<%= (booking.amount || 0).toLocaleString() %></strong>
+                </td>
+                <td>
+                  <span class="status-badge status-<%= booking.status %>">
+                    <%= booking.status.charAt(0).toUpperCase() + booking.status.slice(1) %>
+                  </span>
+                </td>
+                <td>
+                  <small><%= new Date(booking.createdAt).toLocaleDateString() %></small>
+                </td>
+                <td class="actions-cell">
+                  <% if (booking.status === 'pending') { %>
+                    <a href="/admin/booking/<%= booking._id.toString() %>" class="btn btn-small btn-primary" title="View Details">View</a>
+                    <a href="/admin/cancel/<%= booking._id.toString() %>" class="btn btn-small btn-danger" onclick="return confirm('Are you sure you want to cancel this booking?')" title="Cancel Booking">Cancel</a>
+                  <% } else if (booking.status === 'confirmed') { %>
+                    <a href="/admin/booking/<%= booking._id.toString() %>" class="btn btn-small btn-primary" title="View Details">View</a>
+                    <a href="/admin/cancel/<%= booking._id.toString() %>" class="btn btn-small btn-warning" onclick="return confirm('Are you sure you want to cancel this confirmed booking?')" title="Cancel Booking">Cancel</a>
+                  <% } else { %>
+                    <a href="/admin/booking/<%= booking._id.toString() %>" class="btn btn-small btn-secondary" title="View Details">View</a>
+                    <span class="text-muted">Cancelled</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="bookings-footer">
+        <p>Showing <strong><%= bookings.length %></strong> booking(s)</p>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h2>No Bookings Found</h2>
+        <p>No bookings match your current filters.</p>
+        <a href="/admin/bookings" class="btn btn-primary">View All Bookings</a>
+      </div>
+    <% } %>
+  </div>
+
+<%- include('partials/footer') %>

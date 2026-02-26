@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+
+  <div class="success-page">
+    <div class="success-content">
+      <div class="success-icon">✅</div>
+      <h1>Payment Successful!</h1>
+      <p class="success-message"><%= message %></p>
+
+      <div class="booking-confirmation">
+        <h3>Booking Confirmation</h3>
+        <div class="confirmation-details">
+          <div class="detail-row">
+            <span class="label">Booking ID:</span>
+            <span class="value"><%= booking._id %></span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Guest Name:</span>
+            <span class="value"><%= booking.user %></span>
+          </div>
+          <% if (booking.email) { %>
+            <div class="detail-row">
+              <span class="label">Email:</span>
+              <span class="value"><%= booking.email %></span>
+            </div>
+          <% } %>
+          <div class="detail-row">
+            <span class="label">Booking Date:</span>
+            <span class="value"><%= new Date(booking.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %></span>
+          </div>
+          <% if (booking.room && booking.room.name) { %>
+            <div class="detail-row">
+              <span class="label">Room:</span>
+              <span class="value"><%= booking.room.name %></span>
+            </div>
+          <% } %>
+          <div class="detail-row">
+            <span class="label">Amount Paid:</span>
+            <span class="value">₹<%= (booking.amount || 100).toLocaleString() %></span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Status:</span>
+            <span class="value status-confirmed"><%= booking.status %></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="success-actions">
+        <a href="/" class="btn btn-primary">Book Another Room</a>
+        <a href="/bookings" class="btn btn-secondary">View All Bookings</a>
+      </div>
+    </div>
+  </div>
+
+<%- include('partials/footer') %>
+

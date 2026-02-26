@@ -1,0 +1,354 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>📋 Booking Details</h1>
+  <a href="/bookings" class="btn btn-secondary">← Back to My Bookings</a>
+</div>
+
+<div class="booking-details-container">
+  <% if (!booking) { %>
+    <div class="alert alert-error">
+      <h2>Booking not found</h2>
+      <a href="/bookings" class="btn btn-primary">Go to My Bookings</a>
+    </div>
+  <% } else { %>
+    <div class="booking-details-card">
+      <!-- Booking Status Badge -->
+      <div class="booking-status-header">
+        <span class="status-badge status-<%= booking.status %>">
+          <%= booking.status.charAt(0).toUpperCase() + booking.status.slice(1) %>
+        </span>
+        <p class="booking-id">Booking ID: <strong><%= booking._id %></strong></p>
+      </div>
+
+      <!-- Room Information -->
+      <div class="details-section">
+        <h2>🏨 Room Information</h2>
+        <div class="details-grid">
+          <% if (booking.room && booking.room.image) { %>
+            <div class="room-image-section">
+              <img 
+                src="<%= booking.room.image %>" 
+                alt="<%= booking.room.name %>"
+                onerror="this.src='https://via.placeholder.com/600x400?text=Room+Image'"
+              >
+            </div>
+          <% } %>
+          
+          <div class="details-content">
+            <div class="detail-item">
+              <span class="detail-label">Room Name:</span>
+              <span class="detail-value"><%= booking.room ? booking.room.name : 'N/A' %></span>
+            </div>
+            
+            <% if (booking.room && booking.room.capacity) { %>
+              <div class="detail-item">
+                <span class="detail-label">Capacity:</span>
+                <span class="detail-value"><%= booking.room.capacity %> guests</span>
+              </div>
+            <% } %>
+            
+            <% if (booking.room && booking.room.amenities && booking.room.amenities.length > 0) { %>
+              <div class="detail-item">
+                <span class="detail-label">Amenities:</span>
+                <span class="detail-value"><%= booking.room.amenities.join(', ') %></span>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking Dates -->
+      <div class="details-section">
+        <h2>📅 Booking Dates</h2>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="label">Check-in Date:</span>
+            <span class="value">
+              <%= new Date(booking.checkInDate || booking.date).toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+              }) %>
+            </span>
+          </div>
+          <div class="summary-item">
+            <span class="label">Check-out Date:</span>
+            <span class="value">
+              <%= new Date(booking.checkOutDate || new Date(new Date(booking.date).setDate(new Date(booking.date).getDate() + 1))).toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+              }) %>
+            </span>
+          </div>
+          <div class="summary-item">
+            <span class="label">Duration:</span>
+            <span class="value">
+              <% 
+                const checkIn = new Date(booking.checkInDate || booking.date);
+                const checkOut = new Date(booking.checkOutDate || new Date(checkIn).setDate(checkIn.getDate() + 1));
+                const diffTime = Math.abs(checkOut - checkIn);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+              %>
+              <%= diffDays %> night<%= diffDays === 1 ? '' : 's' %>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guest Information -->
+      <div class="details-section">
+        <h2>👤 Guest Information</h2>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="label">Name:</span>
+            <span class="value"><%= booking.user %></span>
+          </div>
+          <% if (booking.email) { %>
+            <div class="summary-item">
+              <span class="label">Email:</span>
+              <span class="value"><%= booking.email %></span>
+            </div>
+          <% } %>
+          <% if (booking.phone) { %>
+            <div class="summary-item">
+              <span class="label">Phone:</span>
+              <span class="value"><%= booking.phone %></span>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Payment Information -->
+      <div class="details-section">
+        <h2>💳 Payment Information</h2>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="label">Amount:</span>
+            <span class="value amount">₹<%= (booking.amount || 0).toLocaleString() %></span>
+          </div>
+          <% if (booking.paymentDate) { %>
+            <div class="summary-item">
+              <span class="label">Payment Date:</span>
+              <span class="value">
+                <%= new Date(booking.paymentDate).toLocaleDateString('en-US', { 
+                  weekday: 'long', 
+                  year: 'numeric', 
+                  month: 'long', 
+                  day: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                }) %>
+              </span>
+            </div>
+          <% } else { %>
+            <div class="summary-item">
+              <span class="label">Payment Status:</span>
+              <span class="value status-pending">Pending</span>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Booking Timeline -->
+      <div class="details-section">
+        <h2>📝 Booking Timeline</h2>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="label">Booking Created:</span>
+            <span class="value">
+              <%= new Date(booking.createdAt).toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+              }) %>
+            </span>
+          </div>
+          <% if (booking.updatedAt && booking.updatedAt.getTime() !== booking.createdAt.getTime()) { %>
+            <div class="summary-item">
+              <span class="label">Last Updated:</span>
+              <span class="value">
+                <%= new Date(booking.updatedAt).toLocaleDateString('en-US', { 
+                  weekday: 'long', 
+                  year: 'numeric', 
+                  month: 'long', 
+                  day: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                }) %>
+              </span>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="details-actions">
+        <% if (booking.status === 'pending') { %>
+          <a href="/payment/<%= booking._id %>" class="btn btn-primary">Complete Payment</a>
+        <% } %>
+        <a href="/bookings" class="btn btn-secondary">Back to My Bookings</a>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<style>
+.booking-details-container {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+}
+
+.booking-details-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  padding: 2.5rem;
+  margin-bottom: 2rem;
+}
+
+.booking-status-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid var(--border-color);
+}
+
+.booking-id {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.details-section {
+  margin-bottom: 2.5rem;
+}
+
+.details-section h2 {
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.details-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.room-image-section {
+  margin-bottom: 1.5rem;
+}
+
+.room-image-section img {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.details-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  background: var(--bg-color);
+  border-radius: 6px;
+}
+
+.detail-label {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.detail-value {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--bg-color);
+  border-radius: 8px;
+  border-left: 4px solid var(--primary-color);
+}
+
+.summary-item .label {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.summary-item .value {
+  font-size: 1.1rem;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.summary-item .value.amount {
+  font-size: 1.5rem;
+  color: var(--primary-color);
+}
+
+.summary-item .value.status-pending {
+  color: var(--warning-color);
+}
+
+.details-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--border-color);
+}
+
+@media (max-width: 768px) {
+  .booking-details-card {
+    padding: 1.5rem;
+  }
+  
+  .booking-status-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .details-actions {
+    flex-direction: column;
+  }
+}
+</style>
+
+<%- include('partials/footer') %>
+

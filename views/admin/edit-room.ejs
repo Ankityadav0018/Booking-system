@@ -1,0 +1,114 @@
+<%- include('../partials/header') %>
+
+  <div class="page-header">
+    <h1><%= room ? 'Edit Room' : 'Add New Room' %></h1>
+    <p><%= room ? 'Update room information' : 'Create a new room' %></p>
+  </div>
+
+  <div class="booking-container">
+    <div class="booking-form-card">
+      <form action="<%= room ? `/admin/rooms/edit/${room._id}` : '/admin/rooms/new' %>" method="POST" class="booking-form">
+        <div class="form-group">
+          <label for="name">Room Name *</label>
+          <input 
+            type="text" 
+            id="name" 
+            name="name" 
+            required
+            value="<%= room ? room.name : '' %>"
+            placeholder="e.g., Room 101"
+            class="form-input"
+          >
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="capacity">Capacity *</label>
+            <input 
+              type="number" 
+              id="capacity" 
+              name="capacity" 
+              required
+              min="1"
+              value="<%= room ? room.capacity : '' %>"
+              placeholder="Number of guests"
+              class="form-input"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="price">Price per Night (₹) *</label>
+            <input 
+              type="number" 
+              id="price" 
+              name="price" 
+              required
+              min="0"
+              step="0.01"
+              value="<%= room ? room.price : '' %>"
+              placeholder="e.g., 1000"
+              class="form-input"
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="status">Status *</label>
+          <select id="status" name="status" class="form-input" required>
+            <option value="vacant" <%= room && room.status === 'vacant' ? 'selected' : '' %>>Vacant</option>
+            <option value="occupied" <%= room && room.status === 'occupied' ? 'selected' : '' %>>Occupied</option>
+            <option value="maintenance" <%= room && room.status === 'maintenance' ? 'selected' : '' %>>Under Maintenance</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="image">Image URL</label>
+          <input 
+            type="url" 
+            id="image" 
+            name="image" 
+            value="<%= room && room.image ? room.image : '' %>"
+            placeholder="https://example.com/image.jpg"
+            class="form-input"
+          >
+          <small class="form-hint">Enter a URL to an image. You can use Unsplash or any image hosting service.</small>
+        <% if (room && room.image) { %>
+            <div style="margin-top: 1rem;">
+              <img src="<%= room.image %>" alt="Room preview" style="max-width: 300px; border-radius: 8px; border: 2px solid var(--border-color);" onerror="this.style.display='none'">
+          </div>
+        <% } %>
+      </div>
+        
+        <div class="form-group">
+          <label for="amenities">Amenities (comma-separated)</label>
+          <input 
+            type="text" 
+            id="amenities" 
+            name="amenities" 
+            value="<%= room && room.amenities ? room.amenities.join(', ') : '' %>"
+            placeholder="WiFi, TV, AC, Fridge, Gyser"
+            class="form-input"
+          >
+          <small class="form-hint">Separate amenities with commas</small>
+        </div>
+        
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea 
+            id="description" 
+            name="description" 
+            rows="4"
+            placeholder="Room description..."
+            class="form-input"
+          ><%= room && room.description ? room.description : '' %></textarea>
+      </div>
+
+      <div class="form-actions">
+        <a href="/admin/rooms" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary"><%= room ? 'Update Room' : 'Create Room' %></button>
+      </div>
+    </form>
+    </div>
+  </div>
+
+<%- include('../partials/footer') %>

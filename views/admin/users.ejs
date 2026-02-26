@@ -1,0 +1,109 @@
+<%- include('../partials/header') %>
+
+  <div class="page-header">
+    <h1>👥 Manage Users</h1>
+    <p>View and manage customer accounts</p>
+  </div>
+
+  <!-- Quick Access Navigation -->
+  <div class="admin-quick-nav">
+    <a href="/admin/bookings" class="nav-item">
+      <div class="nav-icon">📋</div>
+      <div class="nav-label">Bookings</div>
+    </a>
+    <a href="/admin/rooms" class="nav-item">
+      <div class="nav-icon">🏨</div>
+      <div class="nav-label">Rooms</div>
+    </a>
+    <a href="/admin/users" class="nav-item active">
+      <div class="nav-icon">👥</div>
+      <div class="nav-label">Users</div>
+    </a>
+    <a href="/admin/management" class="nav-item">
+      <div class="nav-icon">⚙️</div>
+      <div class="nav-label">Management</div>
+    </a>
+  </div>
+
+
+  <div class="bookings-container">
+    <% if (users && users.length > 0) { %>
+      <div class="bookings-table-wrapper">
+        <table class="bookings-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Registered</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach(user => { %>
+              <tr>
+                <td><strong><%= user.name %></strong></td>
+                <td><%= user.email %></td>
+                <td><%= user.phone || 'N/A' %></td>
+                <td>
+                  <span class="status-badge <%= user.isActive ? 'status-confirmed' : 'status-cancelled' %>">
+                    <%= user.isActive ? 'Active' : 'Inactive' %>
+                  </span>
+                </td>
+                <td>
+                  <small><%= new Date(user.createdAt).toLocaleDateString() %></small>
+                </td>
+                <td class="actions-cell">
+                  <button 
+                    onclick="deleteUser('<%= user._id %>', '<%= user.name %>')" 
+                    class="btn btn-small btn-danger"
+                  >
+                    🗑️ Delete
+                  </button>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="bookings-footer">
+        <p>Showing <strong><%= users.length %></strong> user(s)</p>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <h2>No Users Found</h2>
+        <p>No users have registered yet.</p>
+      </div>
+    <% } %>
+  </div>
+
+  <script>
+    async function deleteUser(userId, userName) {
+      if (!confirm(`Are you sure you want to delete user "${userName}"? This action cannot be undone.`)) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/admin/user/${userId}`, {
+          method: 'DELETE',
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          alert(data.message);
+          location.reload();
+        } else {
+          alert(data.message || 'Error deleting user');
+        }
+      } catch (error) {
+        alert('Error deleting user: ' + error.message);
+      }
+    }
+  </script>
+
+<%- include('../partials/footer') %>
+

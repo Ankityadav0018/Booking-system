@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+
+  <div class="error-page">
+    <div class="error-content">
+      <h1 class="error-code"><%= error.status || 500 %></h1>
+      <h2><%= error.message || 'Something went wrong' %></h2>
+      <% if (error.details && Array.isArray(error.details) && error.details.length > 0) { %>
+        <div class="error-details" style="margin: 1.5rem 0; padding: 1rem; background: #fee2e2; border-radius: 8px; border-left: 4px solid #ef4444;">
+          <h3 style="margin-bottom: 0.5rem; color: #991b1b;">Validation Errors:</h3>
+          <ul style="margin-left: 1.5rem; color: #991b1b;">
+            <% error.details.forEach(detail => { %>
+              <li><%= detail.msg || detail.message || detail %></li>
+            <% }); %>
+          </ul>
+        </div>
+      <% } %>
+      <p>Please check the form and try again.</p>
+      <div class="error-actions">
+        <a href="javascript:history.back()" class="btn btn-primary">Go Back</a>
+        <a href="/home" class="btn btn-secondary">Go Home</a>
+      </div>
+    </div>
+  </div>
+
+<%- include('partials/footer') %>
+

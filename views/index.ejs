@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+
+  <div class="page-header">
+  <h1>Available Rooms</h1>
+    <p>Choose from our selection of comfortable rooms</p>
+  </div>
+
+  <div class="rooms-grid">
+    <% if (rooms && rooms.length > 0) { %>
+    <% rooms.forEach(room => { %>
+        <div class="room-card <%= room.status === 'occupied' ? 'occupied' : '' %>">
+          <div class="room-image">
+            <img src="<%= room.image || 'https://via.placeholder.com/400x300?text=Room+Image' %>" alt="<%= room.name %>" onerror="this.src='https://via.placeholder.com/400x300?text=Room+Image'">
+          </div>
+          <div class="room-header">
+            <h2><%= room.name %></h2>
+            <span class="status-badge status-<%= room.status %>"><%= room.status %></span>
+          </div>
+          
+          <div class="room-details">
+            <% if (room.capacity) { %>
+              <p class="detail-item">👥 Capacity: <%= room.capacity %> guests</p>
+            <% } %>
+            <% if (room.price) { %>
+              <p class="detail-item price">💰 ₹<%= room.price.toLocaleString() %>/night</p>
+        <% } %>
+            <% if (room.amenities && room.amenities.length > 0) { %>
+              <div class="amenities">
+                <strong>Amenities:</strong>
+                <ul class="amenities-list">
+                  <% room.amenities.forEach(amenity => { %>
+                    <li><%= amenity %></li>
+    <% }); %>
+  </ul>
+              </div>
+            <% } %>
+            <% if (room.description) { %>
+              <p class="description"><%= room.description %></p>
+            <% } %>
+          </div>
+
+          <div class="room-footer">
+            <% if (room.status === 'vacant') { %>
+              <a href="/book/<%= room._id %>" class="btn btn-primary">Book Now</a>
+            <% } else if (room.status === 'occupied') { %>
+              <button class="btn btn-disabled" disabled>Occupied</button>
+            <% } else { %>
+              <button class="btn btn-disabled" disabled>Under Maintenance</button>
+            <% } %>
+          </div>
+        </div>
+      <% }); %>
+    <% } else { %>
+      <div class="empty-state">
+        <p>No rooms available at the moment.</p>
+        <a href="/seed" class="btn btn-secondary">Seed Sample Rooms</a>
+      </div>
+    <% } %>
+  </div>
+
+<%- include('partials/footer') %>

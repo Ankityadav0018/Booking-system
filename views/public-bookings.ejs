@@ -1,0 +1,125 @@
+<%- include('partials/header') %>
+
+  <div class="page-header">
+    <h1>📋 All Bookings</h1>
+    <p>View all confirmed and pending bookings</p>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+    <div class="stat-card">
+      <div class="stat-icon">📋</div>
+      <div class="stat-content">
+        <h3><%= stats.total %></h3>
+        <p>Total Bookings</p>
+      </div>
+    </div>
+    <div class="stat-card stat-today">
+      <div class="stat-icon">📅</div>
+      <div class="stat-content">
+        <h3><%= stats.today %></h3>
+        <p>Today's Bookings</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simple Filters -->
+  <div class="filters-section">
+    <form method="GET" action="/bookings" class="filters-form">
+      <div class="filter-group">
+        <label for="search">Search by Name:</label>
+        <input 
+          type="text" 
+          name="search" 
+          id="search" 
+          placeholder="Guest name"
+          value="<%= filters.search %>"
+        >
+      </div>
+
+      <div class="filter-group">
+        <label for="dateFrom">From Date:</label>
+        <input 
+          type="date" 
+          name="dateFrom" 
+          id="dateFrom"
+          value="<%= filters.dateFrom %>"
+        >
+      </div>
+
+      <div class="filter-group">
+        <label for="dateTo">To Date:</label>
+        <input 
+          type="date" 
+          name="dateTo" 
+          id="dateTo"
+          value="<%= filters.dateTo %>"
+        >
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a href="/bookings" class="btn btn-secondary">Clear</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Bookings Table -->
+  <div class="bookings-container">
+    <% if (bookings && bookings.length > 0) { %>
+      <div class="bookings-table-wrapper">
+        <table class="bookings-table">
+          <thead>
+            <tr>
+              <th>Guest Name</th>
+              <th>Room</th>
+              <th>Booking Date</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% bookings.forEach(booking => { %>
+              <tr class="booking-row status-<%= booking.status %>">
+                <td><strong><%= booking.user %></strong></td>
+                <td>
+                  <strong><%= booking.room ? booking.room.name : 'N/A' %></strong>
+                </td>
+                <td>
+                  <%= new Date(booking.date).toLocaleDateString('en-US', { 
+                    weekday: 'short', 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                  }) %>
+                </td>
+                <td class="amount-cell">
+                  <strong>₹<%= (booking.amount || 0).toLocaleString() %></strong>
+                </td>
+                <td>
+                  <span class="status-badge status-<%= booking.status %>">
+                    <%= booking.status.charAt(0).toUpperCase() + booking.status.slice(1) %>
+                  </span>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="bookings-footer">
+        <p>Showing <strong><%= bookings.length %></strong> booking(s)</p>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h2>No Bookings Found</h2>
+        <p>No bookings match your current filters.</p>
+        <a href="/bookings" class="btn btn-primary">View All Bookings</a>
+        <a href="/" class="btn btn-secondary">Book a Room</a>
+      </div>
+    <% } %>
+  </div>
+
+<%- include('partials/footer') %>
+

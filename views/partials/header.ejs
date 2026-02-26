@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title><%= typeof title !== 'undefined' ? title + ' - Room Booking System' : 'Room Booking System' %></title>
+  <link rel="stylesheet" type="text/css" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🏨 Room Booking</a>
+      <div class="nav-links">
+        <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
+          <a href="/">Home</a>
+          <a href="/rent-pay">💰 Rent Pay</a>
+          <a href="/bookings">📋 My Bookings</a>
+          <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+            <a href="/admin/bookings">📊 Admin Dashboard</a>
+            <a href="/admin/management">⚙️ Management</a>
+            <a href="/admin/logout">Admin Logout</a>
+          <% } else { %>
+            <a href="/logout">Logout (<%= typeof userName !== 'undefined' ? userName : 'User' %>)</a>
+          <% } %>
+        <% } else { %>
+          <a href="/login">Login / Sign Up</a>
+          <a href="/admin/login">Admin Login</a>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+

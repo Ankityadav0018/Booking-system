@@ -1,0 +1,140 @@
+<%- include('../partials/header') %>
+
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-icon">🏨</div>
+        <h1>Room Booking System</h1>
+        <p>Please login or sign up to continue</p>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert alert-error">
+          <%= error %>
+        </div>
+      <% } %>
+
+      <% if (success) { %>
+        <div class="alert alert-success">
+          <%= success %>
+        </div>
+      <% } %>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="tab-btn <%= activeTab === 'login' ? 'active' : '' %>" onclick="showTab('login')">Login</button>
+        <button class="tab-btn <%= activeTab === 'signup' ? 'active' : '' %>" onclick="showTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginTab" class="tab-content" style="display: <%= activeTab === 'login' ? 'block' : 'none' %>">
+        <form action="/login" method="POST" class="login-form">
+          <div class="form-group">
+            <label for="login-email">Email</label>
+            <input 
+              type="email" 
+              id="login-email" 
+              name="email" 
+              required 
+              autofocus
+              placeholder="your.email@example.com"
+              class="form-input"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input 
+              type="password" 
+              id="login-password" 
+              name="password" 
+              required
+              placeholder="Enter your password"
+              class="form-input"
+            >
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Login</button>
+        </form>
+      </div>
+
+      <!-- Signup Form -->
+      <div id="signupTab" class="tab-content" style="display: <%= activeTab === 'signup' ? 'block' : 'none' %>">
+        <form action="/signup" method="POST" class="login-form">
+          <div class="form-group">
+            <label for="signup-name">Full Name *</label>
+            <input 
+              type="text" 
+              id="signup-name" 
+              name="name" 
+              required 
+              placeholder="Enter your full name"
+              class="form-input"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="signup-email">Email *</label>
+            <input 
+              type="email" 
+              id="signup-email" 
+              name="email" 
+              required
+              placeholder="your.email@example.com"
+              class="form-input"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="signup-phone">Phone Number</label>
+            <input 
+              type="tel" 
+              id="signup-phone" 
+              name="phone" 
+              placeholder="+1 (555) 123-4567"
+              class="form-input"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="signup-password">Password *</label>
+            <input 
+              type="password" 
+              id="signup-password" 
+              name="password" 
+              required
+              minlength="6"
+              placeholder="At least 6 characters"
+              class="form-input"
+            >
+            <small class="form-hint">Password must be at least 6 characters</small>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+        </form>
+      </div>
+
+      <div class="login-footer">
+        <p class="text-muted">Admin? <a href="/admin/login">Admin Login</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(tab) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.style.display = 'none';
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      
+      // Show selected tab
+      document.getElementById(tab + 'Tab').style.display = 'block';
+      event.target.classList.add('active');
+    }
+  </script>
+
+<%- include('../partials/footer') %>
+
