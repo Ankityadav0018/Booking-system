@@ -1,0 +1,87 @@
+<!-- Notification Bell Partial -->
+<div class="notif-bell-wrapper" id="notifWrapper">
+  <button class="notif-bell-btn" id="notifBell" onclick="toggleNotifDropdown()" title="Notifications">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+    </svg>
+    <span class="notif-badge" id="notifBadge" style="display:none;"></span>
+  </button>
+  <div class="notif-dropdown" id="notifDropdown">
+    <div class="notif-header">Notifications
+      <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+    </div>
+    <div id="notifList"><div class="notif-empty">Loading...</div></div>
+  </div>
+</div>
+
+<script>
+let notifLoaded = false;
+async function loadNotifications() {
+  if (notifLoaded) return;
+  notifLoaded = true;
+  try {
+    const res = await fetch('/api/notifications');
+    const data = await res.json();
+    const badge = document.getElementById('notifBadge');
+    const list = document.getElementById('notifList');
+
+    if (data.unreadCount > 0) {
+      badge.style.display = 'flex';
+      badge.textContent = data.unreadCount > 9 ? '9+' : data.unreadCount;
+    }
+
+    if (data.notifications && data.notifications.length > 0) {
+      list.innerHTML = data.notifications.map(n => `
+        <div class="notif-item ${n.isRead ? '' : 'unread'}" onclick="openNotif('${n._id}', '${n.link || ''}')">
+          <div class="notif-item-title">${n.title}</div>
+          <div>${n.message}</div>
+          <div class="notif-item-time">${new Date(n.createdAt).toLocaleString()}</div>
+        </div>
+      `).join('');
+    } else {
+      list.innerHTML = '<div class="notif-empty">No notifications yet</div>';
+    }
+  } catch(e) {}
+}
+
+function toggleNotifDropdown() {
+  const d = document.getElementById('notifDropdown');
+  d.classList.toggle('open');
+  if (d.classList.contains('open')) loadNotifications();
+}
+
+async function markAllRead() {
+  await fetch('/api/notifications/mark-read', { method: 'POST' });
+  document.getElementById('notifBadge').style.display = 'none';
+  const list = document.querySelectorAll('.notif-item.unread');
+  list.forEach(item => item.classList.remove('unread'));
+}
+
+async function openNotif(id, link) {
+  await fetch('/api/notifications/' + id + '/read', { method: 'POST' });
+  if (link) window.location.href = link;
+}
+
+// Check unread count on load if bell exists
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const res = await fetch('/api/notifications');
+    const data = await res.json();
+    if (data.unreadCount > 0) {
+      const badge = document.getElementById('notifBadge');
+      badge.style.display = 'flex';
+      badge.textContent = data.unreadCount > 9 ? '9+' : data.unreadCount;
+    }
+  } catch(e) {}
+});
+
+// Close dropdown when clicking outside
+document.addEventListener('click', (e) => {
+  const d = document.getElementById('notifDropdown');
+  const w = document.getElementById('notifWrapper');
+  if (d && w && !w.contains(e.target) && d.classList.contains('open')) {
+    d.classList.remove('open');
+  }
+});
+</script>

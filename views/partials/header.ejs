@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="description" content="<%= typeof metaDescription !== 'undefined' ? metaDescription : 'Find the best PG and room bookings for students and working professionals. Long-term and short-stay options available.' %>">
+  <meta name="robots" content="index, follow">
+  <title>
+    <%= typeof title !=='undefined' ? title + ' — PG Room Booking' : 'PG Room Booking — Find Your Perfect Stay' %>
+  </title>
+  <link rel="stylesheet" type="text/css" href="/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Notification bell styles */
+    .notif-bell-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .notif-bell-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.3rem;
+      display: flex;
+      align-items: center;
+      color: inherit;
+      transition: opacity 0.2s;
+    }
+    .notif-bell-btn:hover { opacity: 0.7; }
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: #ef4444;
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+      display: none;
+    }
+    .notif-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      width: 300px;
+      max-height: 380px;
+      overflow-y: auto;
+      z-index: 1000;
+      display: none;
+    }
+    .notif-dropdown.open { display: block; }
+    .notif-header {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #f3f4f6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #111;
+    }
+    .notif-mark-read { font-size: 0.75rem; color: #2563eb; cursor: pointer; font-weight: 500; border: none; background: none; }
+    .notif-item {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #f9fafb;
+      font-size: 0.82rem;
+      color: #374151;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .notif-item:hover { background: #f9fafb; }
+    .notif-item.unread { background: #eff6ff; border-left: 3px solid #2563eb; }
+    .notif-item-title { font-weight: 600; color: #111827; margin-bottom: 0.15rem; }
+    .notif-item-time { font-size: 0.72rem; color: #9ca3af; }
+    .notif-empty { padding: 2rem 1rem; text-align: center; color: #9ca3af; font-size: 0.85rem; }
+    .whatsapp-fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #25d366;
+      color: white;
+      border-radius: 50%;
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(37,211,102,0.4);
+      text-decoration: none;
+      z-index: 999;
+      transition: transform 0.2s;
+      font-size: 1.5rem;
+    }
+    .whatsapp-fab:hover { transform: scale(1.1); }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">Room Booking</a>
+      <div class="nav-links">
+        <% if (typeof isAuthenticated !=='undefined' && isAuthenticated) { %>
+          <a href="/home">Home</a>
+          <% if (typeof isAdmin !=='undefined' && isAdmin) { %>
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/logout">Admin Logout</a>
+          <% } else { %>
+            <% if (typeof hasLongTermBooking !== 'undefined' && hasLongTermBooking) { %>
+              <a href="/tenant/dashboard">PG Dashboard</a>
+            <% } %>
+            <a href="/profile">My Profile</a>
+            <a href="/bookings">My Bookings</a>
+
+            <!-- Notification Bell -->
+            <%- include('notification-bell') %>
+
+            <a href="/logout">Logout (<%= typeof userName !=='undefined' ? userName : 'User' %>)</a>
+          <% } %>
+        <% } else { %>
+          <a href="/login">Login / Sign Up</a>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+
+<!-- WhatsApp FAB -->
+<a href="https://wa.me/911234567890?text=Hi,%20I%20am%20interested%20in%20a%20PG%20room" class="whatsapp-fab" target="_blank" rel="noopener" title="Chat on WhatsApp" aria-label="Chat on WhatsApp"></a>
+
+<% if (typeof isAuthenticated !== 'undefined' && isAuthenticated && (typeof isAdmin === 'undefined' || !isAdmin)) { %>
+<% } %>

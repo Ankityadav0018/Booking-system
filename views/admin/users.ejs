@@ -1,0 +1,161 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { activeTab: 'users' }) %>
+  <div class="admin-main-content">
+
+
+  <div class="page-header">
+    <h1>Manage Users</h1>
+    <p>View and manage customer accounts</p>
+  </div>
+
+  <!-- Quick Access Navigation -->
+  <div class="admin-quick-nav">
+    <a href="/admin/bookings" class="nav-item">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Bookings</div>
+    </a>
+    <a href="/admin/rooms" class="nav-item">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Rooms</div>
+    </a>
+    <a href="/admin/users" class="nav-item active">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Users</div>
+    </a>
+    <a href="/admin/tenants" class="nav-item">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Tenants</div>
+    </a>
+    <a href="/admin/rent-ledger" class="nav-item">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Rent Ledger</div>
+    </a>
+    <a href="/admin/dashboard" class="nav-item">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Dashboard</div>
+    </a>
+  </div>
+
+
+  <% if (typeof query !== 'undefined' && query.success) { %>
+    <div class="alert alert-success"><%= query.success %></div>
+  <% } %>
+  <% if (typeof query !== 'undefined' && query.error) { %>
+    <div class="alert alert-error"><%= query.error %></div>
+  <% } %>
+
+  <div class="admin-actions" style="margin-bottom: 1.5rem;">
+    <button onclick="document.getElementById('createAdminForm').style.display='block'" class="btn btn-primary">Create Admin Profile</button>
+  </div>
+
+  <div id="createAdminForm" class="booking-form-card" style="display: none; margin-bottom: 2rem;">
+    <h3>Create New Admin</h3>
+    <form action="/admin/users/create-admin" method="POST" class="booking-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Name *</label>
+          <input type="text" name="name" required class="form-input">
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" name="email" required class="form-input">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password *</label>
+        <input type="password" name="password" required minlength="6" class="form-input">
+      </div>
+      <div class="form-actions">
+        <button type="button" onclick="document.getElementById('createAdminForm').style.display='none'" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Admin</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="bookings-container">
+    <% if (users && users.length > 0) { %>
+      <div class="bookings-table-wrapper">
+        <table class="bookings-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Registered</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach(user => { %>
+              <tr>
+                <td><strong><%= user.name %></strong></td>
+                <td><%= user.email %></td>
+                <td>
+                  <span class="status-badge <%= user.role === 'admin' ? 'status-confirmed' : 'status-pending' %>">
+                    <%= user.role ? user.role.toUpperCase() : 'CUSTOMER' %>
+                  </span>
+                </td>
+                <td>
+                  <span class="status-badge <%= user.isActive ? 'status-confirmed' : 'status-cancelled' %>">
+                    <%= user.isActive ? 'Active' : 'Inactive' %>
+                  </span>
+                </td>
+                <td>
+                  <small><%= new Date(user.createdAt).toLocaleDateString() %></small>
+                </td>
+                <td class="actions-cell">
+                  <button 
+                    onclick="deleteUser('<%= user._id %>', '<%= user.name %>')" 
+                    class="btn btn-small btn-danger"
+                  >Delete
+                  </button>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="bookings-footer">
+        <p>Showing <strong><%= users.length %></strong> user(s)</p>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <div class="empty-icon"></div>
+        <h2>No Users Found</h2>
+        <p>No users have registered yet.</p>
+      </div>
+    <% } %>
+  </div>
+
+  <script>
+    async function deleteUser(userId, userName) {
+      if (!confirm(`Are you sure you want to delete user "${userName}"? This action cannot be undone.`)) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/admin/user/${userId}`, {
+          method: 'DELETE',
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          alert(data.message);
+          location.reload();
+        } else {
+          alert(data.message || 'Error deleting user');
+        }
+      } catch (error) {
+        alert('Error deleting user: ' + error.message);
+      }
+    }
+  </script>
+
+  </div>
+</div>
+<%- include('../partials/footer') %>
+

@@ -1,0 +1,502 @@
+<%- include('partials/header') %>
+
+<style>
+  .search-hero {
+    background: var(--card-bg);
+    padding: 2.5rem 2rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 2rem;
+    color: var(--text-primary);
+    text-align: left;
+    border: 1px solid var(--border-color);
+  }
+  .search-hero h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem 0;
+    letter-spacing: -0.5px;
+  }
+  .search-hero p {
+    color: var(--text-secondary);
+    margin: 0 0 1.5rem 0;
+    font-size: 1.05rem;
+  }
+  .search-bar {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 550px;
+  }
+  .search-bar input {
+    flex: 1;
+    padding: 0.85rem 1.2rem;
+    border-radius: 10px;
+    border: none;
+    font-size: 1rem;
+    outline: none;
+  }
+  .search-bar button {
+    padding: 0.85rem 1.5rem;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .search-bar button:hover { background: var(--primary-dark); }
+
+  /* ---- Filter section ---- */
+  .filter-bar {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .filter-bar form {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .filter-group {
+    flex: 1;
+    min-width: 140px;
+    margin: 0;
+  }
+  .filter-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6b7280;
+    margin-bottom: 0.4rem;
+  }
+  .filter-group select, .filter-group input[type="number"] {
+    width: 100%;
+    padding: 0.6rem 0.9rem;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: #f9fafb;
+    transition: border-color 0.2s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+  .filter-group select:focus, .filter-group input[type="number"]:focus {
+    outline: none;
+    border-color: #2563eb;
+    background-color: white;
+  }
+  .filter-group input[type="number"] { background-image: none; }
+  .filter-actions { display: flex; gap: 0.5rem; align-self: flex-end; }
+  .btn-filter { padding: 0.6rem 1.4rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: none; transition: all 0.2s; }
+  .btn-filter-apply { background: #2563eb; color: white; }
+  .btn-filter-apply:hover { background: #1d4ed8; }
+  .btn-filter-clear { background: #f3f4f6; color: #374151; border: 1.5px solid #e5e7eb; }
+  .btn-filter-clear:hover { background: #e5e7eb; }
+
+  /* ---- Results count ---- */
+  .results-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+    padding: 0 0.25rem;
+  }
+  .results-count { font-size: 0.9rem; color: #6b7280; }
+  .results-count strong { color: #111827; }
+
+  /* ---- Room cards grid ---- */
+  .rooms-grid-new {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  .room-card-new {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 1px solid #f0f0f0;
+    position: relative;
+  }
+  .room-card-new:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+  }
+
+  .room-card-img {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+  }
+  .room-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s;
+  }
+  .room-card-new:hover .room-card-img img { transform: scale(1.05); }
+
+  .room-status-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 0.3rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-vacant { background: #dcfce7; color: #16a34a; }
+  .badge-occupied { background: #fee2e2; color: #dc2626; }
+  .badge-maintenance { background: #fef3c7; color: #d97706; }
+
+  .wishlist-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255,255,255,0.9);
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    backdrop-filter: blur(4px);
+  }
+  .wishlist-btn:hover { transform: scale(1.15); background: white; }
+  .wishlist-btn svg { width: 18px; height: 18px; }
+  .wishlist-btn.wishlisted svg { fill: #ef4444; stroke: #ef4444; }
+
+  .room-card-body {
+    padding: 1.25rem;
+  }
+  .room-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.5rem;
+  }
+  .room-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 0;
+  }
+  .room-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+    color: #f59e0b;
+    white-space: nowrap;
+  }
+  .room-rating span { color: #6b7280; font-size: 0.78rem; }
+
+  .room-tags {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+  }
+  .room-tag {
+    padding: 0.2rem 0.6rem;
+    background: #f3f4f6;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    color: #374151;
+    font-weight: 500;
+  }
+  .room-tag.pg-male { background: #dbeafe; color: #1d4ed8; }
+  .room-tag.pg-female { background: #fce7f3; color: #be185d; }
+  .room-tag.pg-coed { background: #d1fae5; color: #065f46; }
+
+  .room-desc {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-bottom: 0.75rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .room-amenities-icons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .amenity-icon {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.78rem;
+    color: #4b5563;
+    background: #f9fafb;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+  }
+
+  .room-pricing {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-top: 0.75rem;
+    border-top: 1px solid #f3f4f6;
+  }
+  .price-block { display: flex; flex-direction: column; gap: 0.15rem; }
+  .price-monthly {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #1e3c72;
+  }
+  .price-nightly {
+    font-size: 0.82rem;
+    color: #6b7280;
+  }
+  .price-separator { font-size: 0.78rem; color: #9ca3af; }
+
+  .room-cta .btn {
+    padding: 0.6rem 1.2rem;
+    font-size: 0.9rem;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s;
+  }
+  .btn-book { background: #2563eb; color: white; }
+  .btn-book:hover { background: #1d4ed8; transform: translateY(-1px); }
+  .btn-occupied { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+
+  /* ---- Amenity icon map ---- */
+  .empty-state-new {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #6b7280;
+  }
+  .empty-state-new h3 { font-size: 1.3rem; margin-bottom: 0.5rem; color: #374151; }
+
+  @media (max-width: 640px) {
+    .search-hero h1 { font-size: 1.4rem; }
+    .rooms-grid-new { grid-template-columns: 1fr; }
+    .filter-bar form { flex-direction: column; }
+  }
+</style>
+
+<!-- Search Hero -->
+<div class="search-hero">
+  <h1>Find Your Perfect PG Room</h1>
+  <p>Comfortable stays for students & working professionals</p>
+  <form action="/home" method="GET">
+    <!-- preserve other filters if set -->
+    <% if (typeof query !== 'undefined' && query.pgType) { %><input type="hidden" name="pgType" value="<%= query.pgType %>"><% } %>
+    <% if (typeof query !== 'undefined' && query.sharingType) { %><input type="hidden" name="sharingType" value="<%= query.sharingType %>"><% } %>
+    <div class="search-bar">
+      <input type="text" name="search" placeholder="Search by name, location, landmark..." value="<%= typeof query !== 'undefined' && query.search ? query.search : '' %>">
+      <button type="submit">Search</button>
+    </div>
+  </form>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+  <form action="/home" method="GET">
+    <div class="filter-group">
+      <label>PG Type</label>
+      <select name="pgType">
+        <option value="">Any</option>
+        <option value="male" <%= typeof query !== 'undefined' && query.pgType === 'male' ? 'selected' : '' %>>Boys Only</option>
+        <option value="female" <%= typeof query !== 'undefined' && query.pgType === 'female' ? 'selected' : '' %>>Girls Only</option>
+        <option value="co-ed" <%= typeof query !== 'undefined' && query.pgType === 'co-ed' ? 'selected' : '' %>>Co-ed</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Sharing</label>
+      <select name="sharingType">
+        <option value="">Any</option>
+        <option value="single" <%= typeof query !== 'undefined' && query.sharingType === 'single' ? 'selected' : '' %>>Single</option>
+        <option value="double" <%= typeof query !== 'undefined' && query.sharingType === 'double' ? 'selected' : '' %>>Double</option>
+        <option value="triple" <%= typeof query !== 'undefined' && query.sharingType === 'triple' ? 'selected' : '' %>>Triple</option>
+        <option value="dorm" <%= typeof query !== 'undefined' && query.sharingType === 'dorm' ? 'selected' : '' %>>Dorm</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Availability</label>
+      <select name="availability">
+        <option value="">Both</option>
+        <option value="long_term" <%= typeof query !== 'undefined' && query.availability === 'long_term' ? 'selected' : '' %>>Long Term</option>
+        <option value="short_stay" <%= typeof query !== 'undefined' && query.availability === 'short_stay' ? 'selected' : '' %>>Short Stay</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Min Price (₹)</label>
+      <input type="number" name="minPrice" placeholder="0" min="0" value="<%= typeof query !== 'undefined' && query.minPrice ? query.minPrice : '' %>">
+    </div>
+    <div class="filter-group">
+      <label>Max Price (₹)</label>
+      <input type="number" name="maxPrice" placeholder="Any" min="0" value="<%= typeof query !== 'undefined' && query.maxPrice ? query.maxPrice : '' %>">
+    </div>
+    <% if (typeof query !== 'undefined' && query.search) { %>
+      <input type="hidden" name="search" value="<%= query.search %>">
+    <% } %>
+    <div class="filter-actions">
+      <button type="submit" class="btn-filter btn-filter-apply">Apply</button>
+      <a href="/home" class="btn-filter btn-filter-clear">Clear</a>
+    </div>
+  </form>
+</div>
+
+<!-- Results Bar -->
+<div class="results-bar">
+  <div class="results-count">Showing <strong><%= rooms.length %></strong> room<%= rooms.length !== 1 ? 's' : '' %>
+    <% if (typeof query !== 'undefined' && (query.pgType || query.sharingType || query.availability || query.search || query.minPrice || query.maxPrice)) { %>
+      matching your filters
+    <% } %>
+  </div>
+  <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
+    <a href="/wishlist" style="font-size: 0.88rem; color: #2563eb; text-decoration: none;">My Wishlist</a>
+  <% } %>
+</div>
+
+<!-- Room Cards -->
+<div class="rooms-grid-new">
+  <% if (rooms && rooms.length > 0) { %>
+    <% rooms.forEach(room => { %>
+      <%
+        const pgTagClass = room.pgType === 'male' ? 'pg-male' : (room.pgType === 'female' ? 'pg-female' : 'pg-coed');
+        const pgLabel = room.pgType === 'male' ? 'Boys' : (room.pgType === 'female' ? 'Girls' : 'Co-ed');
+        const isWishlisted = typeof wishlistedIds !== 'undefined' && wishlistedIds.includes(room._id.toString());
+        const amenityIconMap = {
+          'wifi': '', 'ac': '', 'geyser': '', 'laundry': '',
+          'food': '', 'parking': '🅿', 'cctv': '', 'power backup': '',
+          'gym': '', 'tv': '', 'kitchen': '', 'security': ''
+        };
+        const starRating = room.avgRating || 0;
+      %>
+      <div class="room-card-new" id="room-card-<%= room._id %>">
+        
+        <!-- Image -->
+        <div class="room-card-img">
+          <img
+            src="<%= room.images && room.images.length > 0 ? room.images[0] : (room.image || 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80') %>"
+            alt="<%= room.name %> - PG Room"
+            loading="lazy"
+            onerror="this.src='https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80'"
+          >
+          <span class="room-status-badge badge-<%= room.status %>">
+            <%= room.status === 'vacant' ? 'Available' : (room.status === 'occupied' ? 'Occupied' : 'Maintenance') %>
+          </span>
+          <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated && typeof userRole !== 'undefined' && userRole !== 'guest') { %>
+            <button class="wishlist-btn <%= isWishlisted ? 'wishlisted' : '' %>" onclick="toggleWishlist('<%= room._id %>', this)" title="Save to wishlist">
+              <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="<%= isWishlisted ? '#ef4444' : 'none' %>">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          <% } %>
+        </div>
+
+        <!-- Body -->
+        <div class="room-card-body">
+          <div class="room-card-header">
+            <h2 class="room-name"><%= room.name %></h2>
+            <% if (starRating > 0) { %>
+              <div class="room-rating">
+                 <%= starRating.toFixed(1) %>
+                <span>(<%= room.reviewsCount %>)</span>
+              </div>
+            <% } %>
+          </div>
+
+          <div class="room-tags">
+            <span class="room-tag <%= pgTagClass %>"><%= pgLabel %></span>
+            <span class="room-tag"><%= room.sharingType.charAt(0).toUpperCase() + room.sharingType.slice(1) %>Sharing</span>
+            <% if (room.capacity) { %><span class="room-tag"> <%= room.capacity %> person<%= room.capacity > 1 ? 's' : '' %></span><% } %>
+          </div>
+
+          <% if (room.description) { %>
+            <p class="room-desc"><%= room.description %></p>
+          <% } %>
+
+          <!-- Top Amenities (max 5) -->
+          <% if (room.amenities && room.amenities.length > 0) { %>
+            <div class="room-amenities-icons">
+              <% room.amenities.slice(0, 5).forEach(a => { %>
+                <span class="amenity-icon">
+                  <%= amenityIconMap[a.toLowerCase()] || '' %> <%= a %>
+                </span>
+              <% }) %>
+              <% if (room.amenities.length > 5) { %><span class="amenity-icon">+<%= room.amenities.length - 5 %> more</span><% } %>
+            </div>
+          <% } %>
+
+          <!-- Pricing & CTA -->
+          <div class="room-pricing">
+            <div class="price-block">
+              <% if (room.monthlyRent) { %>
+                <span class="price-monthly">₹<%= room.monthlyRent.toLocaleString() %>/mo</span>
+                <% if (room.price) { %>
+                  <span class="price-nightly">₹<%= room.price.toLocaleString() %>/night (short stay)</span>
+                <% } %>
+              <% } else if (room.price) { %>
+                <span class="price-monthly">₹<%= room.price.toLocaleString() %>/night</span>
+              <% } %>
+            </div>
+            <div class="card-footer">
+              <div class="card-actions">
+                <a href="/room/<%= room._id %>" class="btn btn-book">View Details</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  <% } else { %>
+    <div class="empty-state-new">
+      <div style="font-size: 3rem; margin-bottom: 1rem;"></div>
+      <h3>No rooms found</h3>
+      <p>Try adjusting your filters or <a href="/home" style="color: #2563eb;">clear all filters</a>.</p>
+    </div>
+  <% } %>
+</div>
+
+<script>
+async function toggleWishlist(roomId, btn) {
+  try {
+    const res = await fetch(`/api/wishlist/toggle/${roomId}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      const svg = btn.querySelector('svg');
+      if (data.wishlisted) {
+        btn.classList.add('wishlisted');
+        svg.setAttribute('fill', '#ef4444');
+        svg.setAttribute('stroke', '#ef4444');
+      } else {
+        btn.classList.remove('wishlisted');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+      }
+    }
+  } catch (e) {
+    console.error('Wishlist toggle failed', e);
+  }
+}
+</script>
+
+<%- include('partials/footer') %>

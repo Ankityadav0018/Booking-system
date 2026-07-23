@@ -1,0 +1,91 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { activeTab: 'rent-ledger' }) %>
+  <div class="admin-main-content">
+
+
+<div class="page-header">
+  <h1>Rent Ledger</h1>
+  <p>Track all upcoming and overdue rent payments.</p>
+</div>
+
+<!-- Quick Access Navigation -->
+<div class="admin-quick-nav">
+  <a href="/admin/bookings" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Bookings</div>
+  </a>
+  <a href="/admin/rooms" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Rooms</div>
+  </a>
+  <a href="/admin/users" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Users</div>
+  </a>
+  <a href="/admin/tenants" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Tenants</div>
+  </a>
+  <a href="/admin/rent-ledger" class="nav-item active">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Rent Ledger</div>
+  </a>
+  <a href="/admin/dashboard" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Dashboard</div>
+  </a>
+</div>
+
+<div class="admin-card">
+  <div class="table-responsive">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Tenant</th>
+          <th>Room</th>
+          <th>Month</th>
+          <th>Amount Due</th>
+          <th>Due Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (ledgers && ledgers.length > 0) { %>
+          <% ledgers.forEach(ledger => { %>
+            <tr>
+              <td>
+                <strong><%= ledger.tenantId ? ledger.tenantId.name : 'Unknown' %></strong>
+              </td>
+              <td><%= ledger.roomId ? ledger.roomId.name : 'Unknown Room' %></td>
+              <td><%= new Date(ledger.month).toLocaleDateString('default', { month: 'long', year: 'numeric' }) %></td>
+              <td>₹<%= ledger.amountDue.toLocaleString() %></td>
+              <td><%= new Date(ledger.dueDate).toLocaleDateString() %></td>
+              <td><span class="status-badge status-<%= ledger.status %>"><%= ledger.status %></span></td>
+              <td>
+                <% if (ledger.status !== 'paid') { %>
+                  <form action="/admin/rent-ledger/<%= ledger._id %>/pay" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-primary">Mark as Paid</button>
+                  </form>
+                <% } else { %>
+                  <small>Paid on <%= ledger.paidDate ? new Date(ledger.paidDate).toLocaleDateString() : 'N/A' %></small>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="7" class="text-center">No rent ledgers found.</td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</body>
+</html>
+
+  </div>
+</div>

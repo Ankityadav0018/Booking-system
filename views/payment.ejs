@@ -1,0 +1,168 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>Complete Payment</h1>
+  <p>Please review your booking details and proceed with the payment.</p>
+</div>
+
+<div class="booking-container">
+  <div class="booking-grid">
+    <div class="booking-summary-card">
+      <h2>Booking Summary</h2>
+      
+      <div class="summary-details">
+        <div class="summary-item">
+          <span class="label">Guest Name:</span>
+          <span class="value"><%= booking.user %></span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Email:</span>
+          <span class="value"><%= booking.email || 'Not provided' %></span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Phone:</span>
+          <span class="value"><%= booking.phone || 'Not provided' %></span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Booking Type:</span>
+          <span class="value"><%= booking.bookingType === 'long_term' ? 'Long-Term (PG)' : 'Short Stay' %></span>
+        </div>
+        
+        <% if (room) { %>
+          <div class="summary-item">
+            <span class="label">Room:</span>
+            <span class="value"><%= room.name %></span>
+          </div>
+          <div class="summary-item">
+            <span class="label">Check-in:</span>
+            <span class="value"><%= booking.checkInDate ? booking.checkInDate.toLocaleDateString() : 'Not set' %></span>
+          </div>
+          <% if (booking.bookingType === 'short_stay') { %>
+          <div class="summary-item">
+            <span class="label">Check-out:</span>
+            <span class="value"><%= booking.checkOutDate ? booking.checkOutDate.toLocaleDateString() : 'Not set' %></span>
+          </div>
+          <% } %>
+        <% } %>
+        
+        <div class="summary-item total">
+          <span class="label">Total Amount:</span>
+          <span class="value">₹<%= (booking.amount || 100).toLocaleString() %></span>
+        </div>
+      </div>
+
+      <!-- Payment Action -->
+      <div class="payment-action" style="margin-top: 2rem;">
+        <% if (booking.status === 'pending') { %>
+          <button id="rzp-button1" class="btn btn-primary btn-block btn-large">Pay Now (₹<%= booking.amount.toLocaleString() %>)
+          </button>
+          <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+          <script>
+            document.getElementById('rzp-button1').onclick = function(e){
+              e.preventDefault();
+              // Create Order API
+              fetch('/api/payment/create-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  amount: <%= booking.amount %>,
+                  receiptType: 'booking',
+                  receiptId: '<%= booking._id %>'
+                })
+              })
+              .then(res => res.json())
+              .then(data => {
+                if(data.success){
+                  if (data.mock) {
+                    // MOCK MODE: Bypass Razorpay UI entirely
+                    var form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '/api/payment/verify';
+                    
+                    var fields = {
+                      razorpay_order_id: data.order.id,
+                      razorpay_payment_id: 'pay_mock_' + Date.now(),
+                      razorpay_signature: 'mock_signature',
+                      receiptType: 'booking',
+                      receiptId: '<%= booking._id %>',
+                      isMock: 'true'
+                    };
+                    
+                    for (var key in fields) {
+                      var hiddenField = document.createElement('input');
+                      hiddenField.type = 'hidden';
+                      hiddenField.name = key;
+                      hiddenField.value = fields[key];
+                      form.appendChild(hiddenField);
+                    }
+                    document.body.appendChild(form);
+                    alert("Development Mode: Simulating successful payment!");
+                    form.submit();
+                    return;
+                  }
+
+                  // PRODUCTION MODE: Launch real Razorpay UI
+                  var options = {
+                    "key": "<%= razorpayKeyId %>", 
+                    "amount": data.order.amount, 
+                    "currency": "INR",
+                    "name": "Bliss Rooms",
+                    "description": "Booking Payment",
+                    "order_id": data.order.id,
+                    "handler": function (response){
+                      // Verify Payment API
+                      var form = document.createElement('form');
+                      form.method = 'POST';
+                      form.action = '/api/payment/verify';
+                      
+                      var fields = {
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_signature: response.razorpay_signature,
+                        receiptType: 'booking',
+                        receiptId: '<%= booking._id %>',
+                        isMock: 'false'
+                      };
+                      
+                      for (var key in fields) {
+                        var hiddenField = document.createElement('input');
+                        hiddenField.type = 'hidden';
+                        hiddenField.name = key;
+                        hiddenField.value = fields[key];
+                        form.appendChild(hiddenField);
+                      }
+                      document.body.appendChild(form);
+                      form.submit();
+                    },
+                    "prefill": {
+                      "name": "<%= booking.user %>",
+                      "email": "<%= booking.email || '' %>",
+                      "contact": "<%= booking.phone || '' %>"
+                    },
+                    "theme": {
+                      "color": "#3399cc"
+                    }
+                  };
+                  var rzp1 = new Razorpay(options);
+                  rzp1.on('payment.failed', function (response){
+                    alert(response.error.description);
+                  });
+                  rzp1.open();
+                } else {
+                  alert('Error creating order');
+                }
+              });
+            }
+          </script>
+        <% } else { %>
+          <div class="alert alert-success">
+            <p><strong>Success!</strong>Payment completed successfully.</p>
+          </div>
+          <a href="/bookings" class="btn btn-secondary btn-block">View My Bookings</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

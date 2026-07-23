@@ -1,0 +1,92 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <h1>My Profile</h1>
+  <p>View your personal details and related room information</p>
+</div>
+
+<div class="profile-container" style="display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 2rem;">
+  
+  <!-- User Details Sidebar -->
+  <div class="profile-sidebar" style="flex: 1; min-width: 300px; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <div style="font-size: 4rem; margin-bottom: 1rem;">‍</div>
+      <h2 style="margin: 0; color: var(--primary-dark);"><%= user.name %></h2>
+      <span class="status-badge status-confirmed" style="margin-top: 0.5rem; display: inline-block;">
+        <%= user.role.toUpperCase() %>
+      </span>
+    </div>
+    
+    <div class="profile-detail-group" style="margin-bottom: 1.5rem;">
+      <label style="font-size: 0.9rem; color: #666; font-weight: bold; text-transform: uppercase;">Email</label>
+      <div style="font-size: 1.1rem; color: #333;"><%= user.email %></div>
+    </div>
+    
+    <div class="profile-detail-group" style="margin-bottom: 1.5rem;">
+      <label style="font-size: 0.9rem; color: #666; font-weight: bold; text-transform: uppercase;">Phone</label>
+      <div style="font-size: 1.1rem; color: #333;"><%= user.phone || 'Not provided' %></div>
+    </div>
+
+    <div class="profile-detail-group">
+      <label style="font-size: 0.9rem; color: #666; font-weight: bold; text-transform: uppercase;">Member Since</label>
+      <div style="font-size: 1.1rem; color: #333;"><%= new Date(user.createdAt).toLocaleDateString() %></div>
+    </div>
+  </div>
+
+  <!-- Related Rooms/Bookings Content -->
+  <div class="profile-content" style="flex: 2; min-width: 400px;">
+    <h2 style="margin-top: 0; border-bottom: 2px solid var(--primary-light); padding-bottom: 0.5rem; color: var(--primary-dark);">Related Rooms & Bookings</h2>
+    
+    <% if (bookings && bookings.length > 0) { %>
+      <div class="bookings-list" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
+        <% bookings.forEach(booking => { %>
+          <div class="booking-card" style="background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 5px solid var(--primary-color);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+              <div>
+                <h3 style="margin: 0; color: var(--primary-dark); font-size: 1.3rem;">
+                  <%= booking.room ? booking.room.name : 'Unknown Room' %>
+                </h3>
+                <p style="margin: 0.2rem 0 0 0; color: #666; font-size: 0.9rem;">Booking ID: <%= booking.bookingNumber || booking._id.toString().slice(-6).toUpperCase() %>
+                </p>
+              </div>
+              <span class="status-badge status-<%= booking.status %>">
+                <%= booking.status.charAt(0).toUpperCase() + booking.status.slice(1) %>
+              </span>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; background: #f8f9fa; padding: 1rem; border-radius: 6px;">
+              <div>
+                <strong style="display: block; font-size: 0.8rem; color: #666; text-transform: uppercase;">Check-in</strong>
+                <span><%= new Date(booking.checkInDate || booking.date).toLocaleDateString() %></span>
+              </div>
+              <div>
+                <strong style="display: block; font-size: 0.8rem; color: #666; text-transform: uppercase;">Check-out</strong>
+                <span>
+                  <%= new Date(booking.checkOutDate || new Date(new Date(booking.date).setDate(new Date(booking.date).getDate() + 1))).toLocaleDateString() %>
+                </span>
+              </div>
+              <div>
+                <strong style="display: block; font-size: 0.8rem; color: #666; text-transform: uppercase;">Amount</strong>
+                <span style="font-weight: bold; color: var(--primary-color);">₹<%= (booking.amount || 0).toLocaleString() %></span>
+              </div>
+            </div>
+            
+            <div style="margin-top: 1rem; text-align: right;">
+              <a href="/booking/<%= booking._id %>" class="btn btn-sm btn-primary">View Full Details</a>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty-state" style="background: white; border-radius: 8px; padding: 3rem; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-top: 1.5rem;">
+        <div class="empty-icon" style="font-size: 3rem; margin-bottom: 1rem;"></div>
+        <h2>No Rooms Booked Yet</h2>
+        <p style="color: #666; margin-bottom: 1.5rem;">You haven't made any reservations. Your booked rooms will appear here.</p>
+        <a href="/" class="btn btn-primary">Browse Rooms</a>
+      </div>
+    <% } %>
+  </div>
+
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,596 @@
+<%- include('partials/header') %>
+
+  <% if (typeof room === 'undefined' || !room) { %>
+    <div class="alert alert-error">
+      <h2>Room not found</h2>
+      <a href="/" class="btn btn-primary">Go Home</a>
+    </div>
+  <% } else { %>
+  <div class="page-header">
+  <h1>Book <%= room.name %></h1>
+    <% if (typeof availabilityMessage !== 'undefined' && availabilityMessage) { %>
+      <div class="alert <%= isAvailable ? 'alert-success' : 'alert-warning' %>">
+        <%= availabilityMessage %>
+      </div>
+    <% } else if (typeof isAvailable !== 'undefined' && !isAvailable) { %>
+      <div class="alert alert-warning">This room is currently not available for booking.
+      </div>
+    <% } %>
+  </div>
+
+  <div class="booking-container">
+    <div class="booking-form-card">
+      <div class="room-summary">
+        <% if (room.image) { %>
+          <div class="room-image-large">
+            <img src="<%= room.image %>" alt="<%= room.name %>" onerror="this.src='https://via.placeholder.com/600x400?text=Room+Image'">
+          </div>
+        <% } %>
+        <h3>Room Details</h3>
+        <p><strong>Room:</strong> <%= room.name %></p>
+        <% if (room.capacity) { %>
+          <p><strong>Capacity:</strong> <%= room.capacity %> guests</p>
+        <% } %>
+        <% if (room.price) { %>
+          <p><strong>Price:</strong> ₹<%= room.price.toLocaleString() %>/night</p>
+        <% } %>
+        <% if (room.amenities && room.amenities.length > 0) { %>
+          <p><strong>Amenities:</strong> <%= room.amenities.join(', ') %></p>
+        <% } %>
+      </div>
+
+      <% if (typeof activeBooking !== 'undefined' && activeBooking) { %>
+        <div class="booking-details-card">
+          <h3>Current Booking Details</h3>
+          <p><strong>Status:</strong> <span class="status-badge status-<%= activeBooking.status %>"><%= activeBooking.status %></span></p>
+          <p><strong>Booked by:</strong> <%= activeBooking.user %></p>
+          <p><strong>Check-in Date:</strong> <%= activeBooking.checkInDate.toLocaleDateString() %></p>
+          <p><strong>Check-out Date:</strong> <%= activeBooking.checkOutDate.toLocaleDateString() %></p>
+          <p><strong>Total Amount:</strong> ₹<%= activeBooking.amount.toLocaleString() %></p>
+          <p><strong>Booking ID:</strong> <span class="booking-id"><%= activeBooking.bookingNumber || activeBooking._id %></span></p>
+
+          <div class="rent-pay-section">
+            <h4>Rent Payment</h4>
+            <p class="due-date">Rent is due on the <strong>7th of every month</strong>.</p>
+            <p class="fine-info">A fine of <strong>₹100</strong> will be added for every day after the due date.</p>
+
+            <div class="qr-code-section">
+              <h5>Scan to Pay</h5>
+              <p>Use any UPI app to scan the QR code and pay your rent.</p>
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=your_upi_id@bank&pn=YourName&mc=0000" alt="QR Code Placeholder" class="qr-code-image">
+              <p class="qr-note">**Note:** This is a placeholder QR code. Replace `your_upi_id@bank` and `YourName` with actual details.</p>
+              <div class="image-gallery">
+                <img src="https://example.com/qr1.png" alt="Payment Option 1" class="payment-image" onclick="showLargeImage('https://example.com/qr1.png')">
+                <img src="https://example.com/qr2.png" alt="Payment Option 2" class="payment-image" onclick="showLargeImage('https://example.com/qr2.png')">
+                <img src="https://example.com/qr3.png" alt="Payment Option 3" class="payment-image" onclick="showLargeImage('https://example.com/qr3.png')">
+              </div>
+              <div id="largeImageContainer" class="large-image-container" onclick="hideLargeImage()">
+                <img id="largeImage" class="large-image" src="" alt="Large Image">
+              </div>
+            </div>
+
+            <div class="contact-info">
+              <p>For any payment related queries, please contact support.</p>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <a href="/" class="btn btn-secondary">Back to Rooms</a>
+          </div>
+        </div>
+      <% } else if (typeof isAvailable !== 'undefined' && isAvailable) { %>
+        <form action="/book/<%= room._id %>" method="POST" class="booking-form" enctype="multipart/form-data">
+          <h3>Booking Information</h3>
+          
+          <div class="form-group booking-type-selector" style="margin-bottom: 2rem;">
+            <label>Booking Type *</label>
+            <div style="display: flex; gap: 1rem; margin-top: 0.5rem; flex-wrap: wrap;">
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal; white-space: nowrap;">
+                <input type="radio" name="bookingType" value="short_stay" checked onchange="toggleBookingType()" style="width: auto; margin: 0;">Short Stay (Daily)
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal; white-space: nowrap;">
+                <input type="radio" name="bookingType" value="long_term" onchange="toggleBookingType()" style="width: auto; margin: 0;">Long Term PG (Monthly)
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input 
+              type="text" 
+              id="name" 
+              name="name" 
+              required 
+              minlength="2" 
+              maxlength="100"
+              value="<%= typeof userName !== 'undefined' ? userName : '' %>"
+              placeholder="Enter your full name"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input 
+              type="email" 
+              id="email" 
+              name="email" 
+              value="<%= typeof userEmail !== 'undefined' ? userEmail : '' %>"
+              placeholder="your.email@example.com"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number *</label>
+            <input 
+              type="tel" 
+              id="phone" 
+              name="phone" 
+              required
+              placeholder="+1 (555) 123-4567"
+            >
+          </div>
+
+          <!-- Number of Occupants (Hidden State) -->
+          <% const maxMemberCount = room.sharingType === 'double' ? 2 : (room.sharingType === 'triple' ? 3 : (room.sharingType === 'dorm' ? room.capacity : 1)); %>
+          <input type="hidden" id="actualOccupants" name="actualOccupants" value="1">
+
+          <!-- KYC Section - Dynamic based on sharing type and actual occupants -->
+          <div id="kycSection">
+            <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 1rem; margin-bottom: 1rem;">
+              <strong style="color: #1d4ed8;">ID Verification Required</strong>
+              <p style="margin: 0.4rem 0 0 0; font-size: 0.88rem; color: #374151;">Please provide Aadhaar/PAN details for verification.
+              </p>
+            </div>
+            <% for (let m = 0; m < maxMemberCount; m++) { %>
+              <div id="occupant-form-<%= m + 1 %>" style="border: 1px solid #e5e7eb; border-radius: 10px; padding: 1rem; margin-bottom: 1rem; display: <%= m === 0 ? 'block' : 'none' %>;">
+                <h4 style="margin: 0 0 1rem 0; font-size: 0.95rem; color: #374151;">
+                  <% if (maxMemberCount === 1) { %>Your ID Details
+                  <% } else { %>Occupant <%= m + 1 %> <%= m === 0 ? '(Primary / You)' : '' %>
+                  <% } %>
+                </h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Full Name *</label>
+                    <input type="text" name="memberName[]" data-req="true" placeholder="As on ID card"
+                      value="<%= m === 0 && typeof userName !== 'undefined' ? userName : '' %>" <%= m > 0 ? 'disabled' : '' %>>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Relation <% if (m > 0) { %> to Primary<% } %></label>
+                    <select name="memberRelation[]" <%= m > 0 ? 'disabled' : '' %>>
+                      <% if (m === 0) { %><option value="self">Self</option><% } %>
+                      <option value="friend">Friend/Roommate</option>
+                      <option value="colleague">Colleague</option>
+                      <option value="relative">Relative</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem;">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Aadhaar / PAN Number *</label>
+                    <input type="text" name="memberIdNumber[]" data-req="true" placeholder="Aadhaar or PAN number" <%= m > 0 ? 'disabled' : '' %>>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Upload ID (PDF/Image)</label>
+                    <input type="file" name="memberIdFile[]" accept=".pdf,.jpg,.jpeg,.png"
+                      style="padding: 0.4rem; font-size: 0.85rem;" <%= m > 0 ? 'disabled' : '' %>>
+                    <small style="color: #6b7280; font-size: 0.75rem;">Optional but speeds up verification</small>
+                  </div>
+                </div>
+              </div>
+            <% } %>
+            
+            <% if (maxMemberCount > 1) { %>
+              <button type="button" id="addOccupantBtn" onclick="addOccupant()" style="width: 100%; padding: 0.75rem; background: #f3f4f6; color: #374151; border: 1px dashed #d1d5db; border-radius: 8px; cursor: pointer; font-weight: 500; margin-bottom: 1rem; transition: 0.2s;">
+                + Add Another Occupant
+              </button>
+            <% } %>
+          </div>
+
+          <!-- Emergency Contact (for Long Term) -->
+          <div id="emergencyContactSection" style="display: none; border: 1px solid #fde68a; border-radius: 10px; padding: 1rem; background: #fffbeb; margin-bottom: 1rem;">
+            <h4 style="margin: 0 0 0.75rem 0; color: #92400e;">🆘 Emergency Contact (Required for Long Term)</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Contact Name</label>
+                <input type="text" name="emergencyContactName" placeholder="Parent / Guardian name">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Contact Phone</label>
+                <input type="tel" name="emergencyContactPhone" placeholder="+91 98765 43210">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="checkInDate">Check-in Date *</label>
+            <input 
+              type="date" 
+              id="checkInDate" 
+              name="checkInDate" 
+              required
+              min="<%= new Date().toISOString().split('T')[0] %>"
+              value="<%= typeof selectedDate !== 'undefined' && selectedDate ? selectedDate : '' %>"
+              onchange="updateCheckOutMinDate()"
+              title="Select a date when the room is available"
+            >
+            
+          </div>
+
+          <div class="form-group" id="longTermDurationGroup" style="display: none;">
+            <label for="longTermDuration">Duration (Months) *</label>
+            <select id="longTermDuration" name="longTermDuration" class="form-input" onchange="calculateNights()">
+              <option value="1">1 Month</option>
+              <option value="2">2 Months</option>
+              <option value="3">3 Months</option>
+              <option value="6">6 Months</option>
+              <option value="11">11 Months</option>
+              <option value="12">12 Months</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="checkOutDateGroup">
+            <label for="checkOutDate">Check-out Date *</label>
+            <input 
+              type="date" 
+              id="checkOutDate" 
+              name="checkOutDate" 
+              required
+              min="<%= new Date().toISOString().split('T')[0] %>"
+              onchange="calculateNights()"
+              title="Select a date when the room is available"
+            >
+            <small class="form-hint" id="nightsHint" style="display: block; margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.875rem;"></small>
+          </div>
+
+          <!-- Meal plan removed -->
+
+          <!-- Hidden field for backward compatibility -->
+          <input type="hidden" id="date" name="date" value="<%= typeof selectedDate !== 'undefined' && selectedDate ? selectedDate : '' %>">
+          <small class="form-hint" id="availabilityHint" style="display: block; margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.875rem;"></small>
+
+          <div class="form-actions">
+            <a href="/" class="btn btn-secondary">Cancel</a>
+            <% if (typeof userRole !== 'undefined' && userRole === 'guest') { %>
+              <a href="#" onclick="var d = document.getElementById('checkInDate').value; var redirectUrl = '/book/<%= room._id %>' + (d ? '?date=' + d : ''); window.location.href = '/login?redirect=' + encodeURIComponent(redirectUrl) + '&error=please login first to book room';" class="btn btn-primary">Book Now</a>
+            <% } else { %>
+              <button type="submit" class="btn btn-primary">Continue to Payment</button>
+            <% } %>
+          </div>
+  </form>
+      <% } else { %>
+        <div class="alert alert-error">
+          <p>This room cannot be booked at this time.</p>
+          <% if (typeof availabilityMessage !== 'undefined' && availabilityMessage) { %>
+            <p><strong>Reason:</strong> <%= availabilityMessage %></p>
+          <% } %>
+          <a href="/" class="btn btn-primary">View Other Rooms</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+  <% } %>
+
+  <script>
+    function toggleBookingType() {
+      const isShortStay = document.querySelector('input[name="bookingType"]:checked').value === 'short_stay';
+      const checkOutGroup = document.getElementById('checkOutDateGroup');
+      const longTermGroup = document.getElementById('longTermDurationGroup');
+      const checkOutInput = document.getElementById('checkOutDate');
+      const checkInLabel = document.querySelector('label[for="checkInDate"]');
+      const emergencySection = document.getElementById('emergencyContactSection');
+
+      if (isShortStay) {
+        checkOutGroup.style.display = 'block';
+        longTermGroup.style.display = 'none';
+        checkOutInput.required = true;
+        checkInLabel.textContent = 'Check-in Date *';
+        if (emergencySection) emergencySection.style.display = 'none';
+      } else {
+        checkOutGroup.style.display = 'none';
+        longTermGroup.style.display = 'block';
+        checkOutInput.required = false;
+        checkInLabel.textContent = 'Move-in Date *';
+        if (emergencySection) emergencySection.style.display = 'block';
+      }
+      
+      calculateNights();
+    }
+
+
+    let bookedDates = []; // Store booked dates globally
+    let checkInPicker = null;
+    let checkOutPicker = null;
+    
+    // Check if a given date range is available
+    function isRangeAvailable(checkIn, checkOut) {
+        if (!checkIn || !checkOut) return true; // No dates selected, so considered "available"
+        
+        // Use dates in format YYYY-MM-DD
+        const start = new Date(checkIn + 'T00:00:00');
+        const end = new Date(checkOut + 'T00:00:00');
+        
+        let currentDate = new Date(start);
+        while (currentDate < end) {
+            const dateStr = currentDate.toISOString().split('T')[0];
+            if (bookedDates.includes(dateStr)) return false;
+            currentDate.setDate(currentDate.getDate() + 1);
+        }
+        return true;
+    }
+
+    // Fetch booked dates when page loads
+    async function fetchBookedDates() {
+      const roomId = '<%= room._id %>';
+      try {
+        const response = await fetch(`/api/room/${roomId}/booked-dates`);
+        const data = await response.json();
+        if (data.bookedDates) {
+          bookedDates = data.bookedDates;
+          
+          // Initialize Flatpickr after fetching booked dates
+          initDatePickers();
+        }
+      } catch (error) {
+        console.error('Error fetching booked dates:', error);
+        initDatePickers(); // Initialize anyway if it fails
+      }
+    }
+
+    function initDatePickers() {
+      const today = new Date().toISOString().split('T')[0];
+      
+      // Get URL param for default date
+      const urlParams = new URLSearchParams(window.location.search);
+      const dateParam = urlParams.get('date');
+      
+      checkInPicker = flatpickr("#checkInDate", {
+        minDate: "today",
+        defaultDate: dateParam || null,
+        disable: bookedDates,
+        dateFormat: "Y-m-d",
+        onChange: function(selectedDates, dateStr, instance) {
+          updateCheckOutMinDate(dateStr);
+          calculateNights();
+        }
+      });
+      
+      checkOutPicker = flatpickr("#checkOutDate", {
+        minDate: "today",
+        disable: bookedDates,
+        dateFormat: "Y-m-d",
+        onChange: function(selectedDates, dateStr, instance) {
+          calculateNights();
+        }
+      });
+      
+      if (dateParam) {
+        updateCheckOutMinDate(dateParam);
+      }
+    }
+    
+    // Show error message below date input
+    function showDateErrorMessage(input, message) {
+      // Remove existing error message
+      hideDateErrorMessage(input);
+      
+      const errorDiv = document.createElement('div');
+      errorDiv.className = 'date-error-message';
+      errorDiv.style.cssText = `
+        color: var(--danger-color);
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      `;
+      errorDiv.innerHTML = ` ${message}`;
+      
+      // Insert after the input's parent form-group
+      const formGroup = input.closest('.form-group');
+      if (formGroup) {
+        formGroup.appendChild(errorDiv);
+      }
+    }
+    
+    // Hide error message
+    function hideDateErrorMessage(input) {
+      if (!input) return;
+      const formGroup = input.closest('.form-group');
+      if (formGroup) {
+        const errorMsg = formGroup.querySelector('.date-error-message');
+        if (errorMsg) {
+          errorMsg.remove();
+        }
+      }
+    }
+    
+    function showLargeImage(src) {
+      const largeImageContainer = document.getElementById('largeImageContainer');
+      const largeImage = document.getElementById('largeImage');
+      if (largeImage && largeImageContainer) {
+        largeImage.src = src;
+        largeImageContainer.style.display = 'flex'; // Use flex to center the image
+      }
+    }
+
+    function hideLargeImage() {
+      const largeImageContainer = document.getElementById('largeImageContainer');
+      if (largeImageContainer) {
+        largeImageContainer.style.display = 'none';
+      }
+    }
+    
+    // Dynamic Occupants Logic
+    function addOccupant() {
+      const input = document.getElementById('actualOccupants');
+      let count = parseInt(input.value) || 1;
+      const maxMemberCount = <%= room.sharingType === 'double' ? 2 : (room.sharingType === 'triple' ? 3 : (room.sharingType === 'dorm' ? room.capacity : 1)) %>;
+      
+      if (count < maxMemberCount) {
+        count++;
+        input.value = count;
+        
+        const section = document.getElementById('occupant-form-' + count);
+        if (section) {
+          section.style.display = 'block';
+          const inputs = section.querySelectorAll('input, select');
+          inputs.forEach(inp => { 
+            inp.disabled = false;
+            if (inp.dataset.req === 'true') inp.required = true; 
+          });
+        }
+        
+        if (count >= maxMemberCount) {
+          const btn = document.getElementById('addOccupantBtn');
+          if (btn) btn.style.display = 'none';
+        }
+      }
+    }
+    
+    function updateCheckOutMinDate(checkInValue) {
+      const checkOutInput = document.getElementById('checkOutDate');
+      const dateInput = document.getElementById('date');
+      const submitButton = document.querySelector('.booking-form button[type="submit"]');
+      
+      if (checkInValue) {
+        // Set minimum check-out date to same day as check-in
+        const minDate = new Date(checkInValue + 'T00:00:00');
+        
+        if (checkOutPicker) {
+          checkOutPicker.set('minDate', minDate);
+          
+          // If check-out is before new minimum, clear it
+          if (checkOutInput.value && (new Date(checkOutInput.value + 'T00:00:00') < new Date(checkInValue + 'T00:00:00'))) {
+            checkOutPicker.clear();
+          }
+        }
+
+        // Update hidden date field for backward compatibility
+        if (dateInput) {
+          dateInput.value = checkInValue;
+        }
+      } else {
+        // If check-in date is cleared, disable submit and clear hints
+        if (submitButton) submitButton.disabled = true;
+        const nightsHint = document.getElementById('nightsHint');
+        if (nightsHint) nightsHint.textContent = '';
+        hideDateErrorMessage(document.getElementById('checkInDate'));
+        hideDateErrorMessage(checkOutInput);
+      }
+    }
+    
+    function calculateNights() {
+      const checkInInput = document.getElementById('checkInDate');
+      const checkOutInput = document.getElementById('checkOutDate');
+      const nightsHint = document.getElementById('nightsHint');
+      const submitButton = document.querySelector('.booking-form button[type="submit"]');
+      const isShortStay = document.querySelector('input[name="bookingType"]:checked').value === 'short_stay';
+
+      // Clear previous error messages and styling
+      hideDateErrorMessage(checkInInput);
+      hideDateErrorMessage(checkOutInput);
+
+      if (!checkInInput || !checkInInput.value) {
+        if (nightsHint) nightsHint.textContent = '';
+        if (submitButton) submitButton.disabled = true;
+        return;
+      }
+      
+      // Auto-calculate checkout for long term based on months
+      if (!isShortStay) {
+        const checkInDateObj = new Date(checkInInput.value);
+        const months = parseInt(document.getElementById('longTermDuration').value) || 1;
+        checkInDateObj.setMonth(checkInDateObj.getMonth() + months);
+        checkOutInput.value = checkInDateObj.toISOString().split('T')[0];
+      }
+
+      if (!checkOutInput || !checkOutInput.value) {
+        if (nightsHint) nightsHint.textContent = '';
+        if (submitButton) submitButton.disabled = true;
+        return;
+      }
+
+      const checkInValue = checkInInput.value;
+      const checkOutValue = checkOutInput.value;
+
+      const checkIn = new Date(checkInValue + 'T00:00:00'); 
+      const checkOut = new Date(checkOutValue + 'T00:00:00'); 
+
+      // Validate check-out is not before check-in
+      if (checkOut < checkIn) {
+        if (nightsHint) {
+          nightsHint.textContent = ' Check-out date cannot be before check-in date';
+          nightsHint.style.color = 'var(--danger-color)';
+        }
+        showDateErrorMessage(checkOutInput, 'Check-out date cannot be before check-in date');
+        if (submitButton) submitButton.disabled = true;
+        return;
+      }
+
+      // Validate the entire date range for availability
+      if (!isRangeAvailable(checkInValue, checkOutValue)) {
+        const message = 'One or more dates in your selected range are already booked.';
+        if (nightsHint) {
+          nightsHint.textContent = ' ' + message;
+          nightsHint.style.color = 'var(--danger-color)';
+        }
+        showDateErrorMessage(checkInInput, message);
+        showDateErrorMessage(checkOutInput, message);
+        if (submitButton) submitButton.disabled = true;
+        return;
+      }
+      
+      // If all validations pass
+      const isShortStay = document.querySelector('input[name="bookingType"]:checked').value === 'short_stay';
+      let totalAmount = 0;
+      let displayHint = '';
+      
+      if (isShortStay) {
+        let nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+        if (nights === 0) nights = 1; // Same day booking counts as 1 day/night
+        const pricePerNight = <%= room.price || 100 %>;
+        totalAmount = nights * pricePerNight;
+        displayHint = ` ${nights} night${nights !== 1 ? 's' : ''} • Total: ₹${totalAmount.toLocaleString()}`;
+      } else {
+        const securityDeposit = <%= room.securityDeposit || 0 %>;
+        const monthlyRent = <%= room.monthlyRent || (room.price * 30) || 3000 %>;
+        totalAmount = securityDeposit + monthlyRent;
+        displayHint = ` First Month: ₹${monthlyRent.toLocaleString()} + Deposit: ₹${securityDeposit.toLocaleString()} • Total Due Now: ₹${totalAmount.toLocaleString()}`;
+      }
+      
+      if (nightsHint) {
+        nightsHint.textContent = displayHint;
+        nightsHint.style.color = 'var(--primary-color)';
+        nightsHint.style.fontWeight = '600';
+      }
+      if (submitButton) submitButton.disabled = false;
+    }
+    
+    // Initial load and event listeners
+    window.addEventListener('DOMContentLoaded', async function() {
+      // Dynamic Occupants Logic is initialized statically for 1 occupant
+
+      await fetchBookedDates(); // Fetch booked dates first (initializes flatpickr when done)
+
+      const hintElement = document.getElementById('availabilityHint');
+      
+      // Display availability message if available
+      <% if (typeof availabilityMessage !== 'undefined' && availabilityMessage) { %>
+        if (hintElement) {
+          try {
+            var message = '<%- availabilityMessage.replace(/\'/g, "\\\'").replace(/"/g, '\"').replace(/\n/g, ' ') %>';
+            hintElement.textContent = message;
+            hintElement.style.color = '<%= isAvailable ? "var(--success-color)" : "var(--danger-color)" %>';
+            hintElement.style.fontWeight = '600';
+          } catch(e) {
+            console.error('Error setting availability message:', e);
+          }
+        }
+      <% } %>
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<%- include('partials/footer') %>

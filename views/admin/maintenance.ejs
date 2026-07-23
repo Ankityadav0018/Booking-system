@@ -1,0 +1,98 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { activeTab: 'maintenance' }) %>
+  <div class="admin-main-content">
+
+
+<div class="page-header">
+  <h1>Maintenance Requests</h1>
+  <p>Track and manage tenant maintenance issues and complaints.</p>
+</div>
+
+<!-- Quick Access Navigation -->
+<div class="admin-quick-nav">
+  <a href="/admin/bookings" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Bookings</div>
+  </a>
+  <a href="/admin/rooms" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Rooms</div>
+  </a>
+  <a href="/admin/users" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Users</div>
+  </a>
+  <a href="/admin/tenants" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Tenants</div>
+  </a>
+  <a href="/admin/rent-ledger" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Rent Ledger</div>
+  </a>
+  <a href="/admin/maintenance" class="nav-item active">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Maintenance</div>
+  </a>
+  <a href="/admin/dashboard" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Dashboard</div>
+  </a>
+</div>
+
+<div class="admin-card">
+  <div class="table-responsive">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Raised By</th>
+          <th>Room</th>
+          <th>Description</th>
+          <th>Raised At</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (requests && requests.length > 0) { %>
+          <% requests.forEach(request => { %>
+            <tr>
+              <td>
+                <strong><%= request.tenantId ? request.tenantId.name : 'Unknown' %></strong>
+              </td>
+              <td><%= request.roomId ? request.roomId.name : 'Unknown Room' %></td>
+              <td style="max-width: 300px;"><%= request.description %></td>
+              <td><%= new Date(request.raisedAt).toLocaleDateString() %></td>
+              <td>
+                <span class="status-badge status-<%= request.status === 'resolved' ? 'confirmed' : (request.status === 'in_progress' ? 'pending' : 'cancelled') %>">
+                  <%= request.status.replace('_', ' ').toUpperCase() %>
+                </span>
+              </td>
+              <td>
+                <form action="/admin/maintenance/<%= request._id %>/status" method="POST" style="display:flex; gap: 0.5rem;">
+                  <select name="status" class="form-control" style="width: 120px; padding: 0.25rem;">
+                    <option value="pending" <%= request.status === 'pending' ? 'selected' : '' %>>Pending</option>
+                    <option value="in_progress" <%= request.status === 'in_progress' ? 'selected' : '' %>>In Progress</option>
+                    <option value="resolved" <%= request.status === 'resolved' ? 'selected' : '' %>>Resolved</option>
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="6" class="text-center">No maintenance requests found.</td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</body>
+</html>
+
+  </div>
+</div>

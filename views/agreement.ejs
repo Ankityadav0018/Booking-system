@@ -1,0 +1,49 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>Digital Rental Agreement</h1>
+  <p>Please read and accept the terms to complete your PG booking.</p>
+</div>
+
+<div class="booking-container">
+  <div class="booking-form-card" style="max-width: 800px;">
+    
+    <div class="room-summary">
+      <h3>Booking Summary</h3>
+      <p><strong>Property:</strong> <%= room.name %></p>
+      <p><strong>Tenant Name:</strong> <%= booking.user %></p>
+      <p><strong>Move-in Date:</strong> <%= booking.checkInDate.toLocaleDateString() %></p>
+      <p><strong>Monthly Rent:</strong> ₹<%= room.monthlyRent ? room.monthlyRent.toLocaleString() : (room.price * 30).toLocaleString() %></p>
+      <p><strong>Security Deposit:</strong> ₹<%= room.securityDeposit ? room.securityDeposit.toLocaleString() : '0' %></p>
+      <p><strong>Total Due Now (Deposit + 1st Month):</strong> ₹<%= booking.amount.toLocaleString() %></p>
+    </div>
+
+    <div class="agreement-text" style="background: var(--bg-color); padding: 1.5rem; border-radius: 8px; margin: 1.5rem 0; height: 300px; overflow-y: auto; border: 1px solid var(--border-color);">
+      <h4>Terms and Conditions</h4>
+      <ol style="margin-left: 1.5rem; margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
+        <li><strong>Rent Payment:</strong>Rent is due on the 1st of every month. Late payments may attract a fine of ₹100 per day.</li>
+        <li><strong>Notice Period:</strong>The tenant must provide a 30-day notice before vacating the premises. Failure to do so may result in the forfeiture of the security deposit.</li>
+        <li><strong>Security Deposit:</strong>The security deposit will be refunded within 15 days of vacating, subject to deductions for damages or unpaid rent.</li>
+        <li><strong>Maintenance:</strong>Tenants are expected to keep the property clean and report any damages immediately. Major repairs are the responsibility of the management, while minor damages caused by the tenant will be charged.</li>
+        <li><strong>House Rules:</strong>Smoking, alcohol consumption, and loud music are prohibited in common areas. Guests are allowed only during visiting hours (9 AM - 8 PM).</li>
+        <li><strong>KYC Requirement:</strong>Booking is subject to successful verification of KYC documents (Aadhaar/PAN). Management reserves the right to cancel the booking if documents are found to be forged.</li>
+      </ol>
+      <p style="margin-top: 1rem;"><em>By accepting this agreement, you acknowledge that you have read and understood the terms.</em></p>
+    </div>
+
+    <form action="/agreement/<%= booking._id %>" method="POST" class="booking-form">
+      <div class="form-group" style="display: flex; align-items: flex-start; gap: 0.75rem;">
+        <input type="checkbox" id="acceptTerms" name="acceptTerms" required style="margin-top: 0.25rem;">
+        <label for="acceptTerms" style="font-weight: normal;">I have read, understood, and agree to the terms and conditions outlined in this rental agreement. I understand that my booking is subject to successful KYC verification.</label>
+      </div>
+
+      <div class="form-actions" style="margin-top: 2rem;">
+        <a href="/book/<%= room._id %>" class="btn btn-secondary">Go Back</a>
+        <button type="submit" class="btn btn-primary">Accept & Proceed to Payment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>

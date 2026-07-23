@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+
+<div class="rent-pay-container">
+    <h1>Rent Payment</h1>
+
+    <div class="payment-info-card">
+        <p class="due-date">Rent is due on the <strong>7th of every month</strong>.</p>
+        <p class="fine-info">A fine of <strong>₹100</strong> will be added for every day after the due date.</p>
+
+        <div class="qr-code-section">
+            <h3>Scan to Pay</h3>
+            <p>Use any UPI app to scan the QR code and pay your rent.</p>
+            <img src="https://drive.google.com/file/d/14IYkEZIVxRrvQkIx9l7W8FFg7EcK9SiK/view?usp=drivesdk" alt="QR Code Placeholder" class="qr-code-image">
+            <p class="qr-note">**Note:** This is a placeholder QR code. Replace `your_upi_id@bank` and `YourName` with actual details.</p>
+        </div>
+
+        <div class="contact-info">
+            <p>For any payment related queries, please contact support.</p>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

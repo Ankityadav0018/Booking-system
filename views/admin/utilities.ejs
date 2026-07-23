@@ -1,0 +1,132 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { activeTab: 'utilities' }) %>
+  <div class="admin-main-content">
+
+
+<div class="page-header">
+  <h1>Utility Billing</h1>
+  <p>Upload and manage utility bills (electricity, water, etc.) for PG rooms.</p>
+</div>
+
+<!-- Quick Access Navigation -->
+<div class="admin-quick-nav">
+  <a href="/admin/bookings" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Bookings</div>
+  </a>
+  <a href="/admin/rooms" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Rooms</div>
+  </a>
+  <a href="/admin/users" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Users</div>
+  </a>
+  <a href="/admin/tenants" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Tenants</div>
+  </a>
+  <a href="/admin/rent-ledger" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Rent Ledger</div>
+  </a>
+  <a href="/admin/maintenance" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Maintenance</div>
+  </a>
+  <a href="/admin/utilities" class="nav-item active">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Utilities</div>
+  </a>
+</div>
+
+<div class="booking-container">
+  <div class="booking-grid" style="grid-template-columns: 1fr 2fr;">
+    <!-- Upload Form -->
+    <div class="booking-form-card">
+      <h3>Upload New Bill</h3>
+      <form action="/admin/utilities/upload" method="POST" enctype="multipart/form-data" style="margin-top: 1rem;">
+        <div class="form-group">
+          <label for="roomId">Select Room</label>
+          <select name="roomId" id="roomId" class="form-control" required>
+            <option value="">-- Choose Room --</option>
+            <% rooms.forEach(room => { %>
+              <option value="<%= room._id %>"><%= room.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="billType">Bill Type</label>
+          <select name="billType" id="billType" class="form-control" required>
+            <option value="electricity">Electricity</option>
+            <option value="water">Water</option>
+            <option value="maintenance">Maintenance/Common Area</option>
+            <option value="wifi">WiFi</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="billingMonth">Billing Month</label>
+          <input type="month" name="billingMonth" id="billingMonth" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+          <label for="totalAmount">Total Amount (₹)</label>
+          <input type="number" name="totalAmount" id="totalAmount" class="form-control" min="0" required>
+          <small style="color: var(--text-muted);">This amount will be split evenly across all active tenants in the room.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="billFile">Upload Bill Document (PDF/Image)</label>
+          <input type="file" name="billFile" id="billFile" class="form-control" required accept=".pdf,image/*">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Upload & Split Bill</button>
+      </form>
+    </div>
+
+    <!-- Bill History -->
+    <div class="booking-form-card">
+      <h3>Bill History</h3>
+      <div class="table-responsive" style="margin-top: 1rem;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--border-color); text-align: left;">
+              <th style="padding: 0.75rem;">Month</th>
+              <th style="padding: 0.75rem;">Room</th>
+              <th style="padding: 0.75rem;">Type</th>
+              <th style="padding: 0.75rem;">Amount</th>
+              <th style="padding: 0.75rem;">File</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (bills && bills.length > 0) { %>
+              <% bills.forEach(bill => { %>
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                  <td style="padding: 0.75rem;"><%= new Date(bill.billingMonth).toLocaleDateString('default', { month: 'short', year: 'numeric' }) %></td>
+                  <td style="padding: 0.75rem;"><%= bill.roomId.name %></td>
+                  <td style="padding: 0.75rem; text-transform: capitalize;"><%= bill.billType %></td>
+                  <td style="padding: 0.75rem;">₹<%= bill.totalAmount.toLocaleString() %></td>
+                  <td style="padding: 0.75rem;">
+                    <a href="<%= bill.billFile %>" target="_blank" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">View File</a>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" style="padding: 1rem; text-align: center; color: var(--text-muted);">No utility bills uploaded yet.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </div>
+</div>
+<%- include('../partials/footer') %>

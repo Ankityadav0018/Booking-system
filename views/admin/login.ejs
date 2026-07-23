@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-icon"></div>
+        <h1>Admin Login</h1>
+        <p>Administrator access only</p>
+        <p class="text-muted" style="font-size: 0.9rem; margin-top: 0.5rem;">For customer bookings, visit <a href="/bookings">Bookings</a> page
+        </p>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert alert-error">
+          <%= error %>
+        </div>
+        <% } %>
+
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required placeholder="Enter admin password"
+              class="form-input">
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Login</button>
+          </form>
+
+          <div class="login-footer">
+            <p class="text-muted">Public booking: <a href="/">Book a Room</a></p>
+          </div>
+    </div>
+  </div>
+
+  <%- include('../partials/footer') %>

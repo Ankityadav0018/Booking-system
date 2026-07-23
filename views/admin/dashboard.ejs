@@ -1,0 +1,210 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { activeTab: 'dashboard' }) %>
+  <div class="admin-main-content">
+
+
+<div class="admin-top-bar" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 2rem;">
+  <div>
+    <h1 style="font-size: 1.5rem; margin: 0; color: var(--text-primary); font-weight: 700;">Dashboard</h1>
+  </div>
+  <div style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 500;">
+    <i class="far fa-calendar-alt"></i> <%= new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) %>
+  </div>
+</div>
+
+<div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 2rem; gap: 1rem;">
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <p>Total Capacity</p>
+      <i class="fas fa-bed stat-icon"></i>
+    </div>
+    <div class="stat-content">
+      <h3><%= stats.totalBeds %></h3>
+      <div class="stat-trend neutral"><i class="fas fa-minus"></i> Rooms Total</div>
+    </div>
+  </div>
+  
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <p>Long-Term</p>
+      <i class="fas fa-user-tie stat-icon" style="color: var(--primary-color);"></i>
+    </div>
+    <div class="stat-content">
+      <h3><%= stats.occupiedLongTerm %></h3>
+      <div class="stat-trend positive"><i class="fas fa-arrow-up"></i> Occupied Beds</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <p>Short-Stay</p>
+      <i class="fas fa-suitcase-rolling stat-icon" style="color: var(--secondary-color);"></i>
+    </div>
+    <div class="stat-content">
+      <h3><%= stats.occupiedShortStay %></h3>
+      <div class="stat-trend positive"><i class="fas fa-arrow-up"></i> Active Guests</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <p>Vacant</p>
+      <i class="fas fa-door-open stat-icon" style="color: var(--danger-color);"></i>
+    </div>
+    <div class="stat-content">
+      <h3><%= stats.vacantBeds %></h3>
+      <div class="stat-trend negative"><i class="fas fa-arrow-down"></i> Available Now</div>
+    </div>
+  </div>
+</div>
+
+<div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <p>Recurring Rent</p>
+      <i class="fas fa-coins stat-icon" style="color: var(--primary-color);"></i>
+    </div>
+    <div class="stat-content">
+      <h3>₹<%= stats.rentRevenue.toLocaleString() %></h3>
+      <div class="stat-trend positive"><i class="fas fa-arrow-up"></i> Collected</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <p>Short-Stay Revenue</p>
+      <i class="fas fa-money-bill-wave stat-icon" style="color: var(--secondary-color);"></i>
+    </div>
+    <div class="stat-content">
+      <h3>₹<%= stats.shortStayRevenue.toLocaleString() %></h3>
+      <div class="stat-trend positive"><i class="fas fa-arrow-up"></i> Paid In Full</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <p>Revenue Composition</p>
+      <i class="fas fa-chart-pie stat-icon"></i>
+    </div>
+    <div class="stat-content" style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+      <% const totalRev = stats.rentRevenue + stats.shortStayRevenue || 1; %>
+      <% const rentPct = (stats.rentRevenue / totalRev) * 100; %>
+      <% const stayPct = (stats.shortStayRevenue / totalRev) * 100; %>
+      <svg width="100%" height="16" style="border-radius: 4px; margin-top: 0.5rem;">
+        <rect width="<%= rentPct %>%" height="16" fill="var(--primary-color)"></rect>
+        <rect x="<%= rentPct %>%" width="<%= stayPct %>%" height="16" fill="var(--secondary-color)"></rect>
+      </svg>
+      <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.75rem; font-weight: 600;">
+        <span style="color: var(--primary-color);">Rent (<%= rentPct.toFixed(0) %>%)</span>
+        <span style="color: var(--secondary-color);">Short (<%= stayPct.toFixed(0) %>%)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-secondary-row" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
+  
+  <!-- Left Column: Upcoming Vacancies (Wider) -->
+  <div class="dashboard-panel" style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); padding: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+      <h3 style="margin: 0; font-size: 1rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.05em;">Upcoming Vacancies</h3>
+      <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600;">Next 30 Days</span>
+    </div>
+    <div class="table-responsive">
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+        <thead>
+          <tr style="border-bottom: 2px solid var(--border-color); text-align: left; color: var(--text-secondary);">
+            <th style="padding: 0.75rem 0.5rem; font-weight: 600;">Room</th>
+            <th style="padding: 0.75rem 0.5rem; font-weight: 600;">Current Tenant</th>
+            <th style="padding: 0.75rem 0.5rem; font-weight: 600;">Type</th>
+            <th style="padding: 0.75rem 0.5rem; font-weight: 600; text-align: right;">Move Out</th>
+          </tr>
+        </thead>
+        <tbody style="font-variant-numeric: tabular-nums;">
+          <% if (typeof upcomingVacancies !== 'undefined' && upcomingVacancies.length > 0) { %>
+            <% upcomingVacancies.forEach(booking => { %>
+              <tr style="border-bottom: 1px solid var(--border-color);">
+                <td style="padding: 0.75rem 0.5rem; font-weight: 600;"><%= booking.room ? booking.room.name : 'Unknown' %></td>
+                <td style="padding: 0.75rem 0.5rem; color: var(--text-primary);"><%= booking.user %></td>
+                <td style="padding: 0.75rem 0.5rem;"><span class="status-badge status-<%= booking.bookingType === 'long_term' ? 'confirmed' : 'pending' %>" style="font-size: 0.7rem; padding: 0.15rem 0.5rem;"><%= booking.bookingType.replace('_', ' ') %></span></td>
+                <td style="padding: 0.75rem 0.5rem; text-align: right; color: var(--danger-color); font-weight: 600;">
+                  <%= (booking.expectedMoveOutDate || booking.checkOutDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %>
+                  <div style="font-size: 0.7rem; color: var(--text-secondary); font-weight: normal;">
+                    <%= Math.ceil(((booking.expectedMoveOutDate || booking.checkOutDate) - new Date()) / (1000 * 60 * 60 * 24)) %> days
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="4" style="padding: 2rem 1rem; text-align: center; color: var(--text-secondary);">No upcoming vacancies in the next 30 days.</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Right Column: Pending Actions (Narrower) -->
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    
+    <!-- Pending KYC -->
+    <div class="dashboard-panel" style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); padding: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+        <h3 style="margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.05em;">Pending KYC</h3>
+        <span style="font-size: 0.75rem; background: var(--warning-color); color: white; padding: 0.15rem 0.5rem; border-radius: 12px; font-weight: 700;"><%= pendingKycList.length %></span>
+      </div>
+      
+      <div style="font-size: 0.85rem;">
+        <% if (pendingKycList && pendingKycList.length > 0) { %>
+          <% pendingKycList.forEach(booking => { %>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">
+              <div>
+                <div style="font-weight: 600; color: var(--text-primary);"><%= booking.user %></div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary);"><%= booking.room ? booking.room.name : 'Unknown' %></div>
+              </div>
+              <div style="display: flex; gap: 0.25rem;">
+                <form action="/admin/kyc/<%= booking._id %>/approve" method="POST" style="margin: 0;">
+                  <button type="submit" style="background: var(--success-color); color: white; border: none; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; font-weight: 600; cursor: pointer;">Approve</button>
+                </form>
+                <form action="/admin/kyc/<%= booking._id %>/reject" method="POST" style="margin: 0;">
+                  <button type="submit" style="background: var(--danger-color); color: white; border: none; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; font-weight: 600; cursor: pointer;">Reject</button>
+                </form>
+              </div>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <div style="padding: 1rem 0; text-align: center; color: var(--text-secondary);">No pending KYC.</div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Active Maintenance -->
+    <div class="dashboard-panel" style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); padding: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+        <h3 style="margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.05em;">Open Maintenance</h3>
+        <span style="font-size: 0.75rem; background: var(--danger-color); color: white; padding: 0.15rem 0.5rem; border-radius: 12px; font-weight: 700;"><%= pendingMaintenance.length %></span>
+      </div>
+      
+      <div style="font-size: 0.85rem;">
+        <% if (pendingMaintenance && pendingMaintenance.length > 0) { %>
+          <% pendingMaintenance.forEach(req => { %>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">
+              <div>
+                <div style="font-weight: 600; color: var(--text-primary); text-transform: capitalize;"><%= req.issueType %></div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary);">Room <%= req.roomId ? req.roomId.name : 'Unknown' %></div>
+              </div>
+              <a href="/admin/maintenance" style="background: var(--border-color); color: var(--text-primary); text-decoration: none; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; font-weight: 600; transition: background 0.2s;">View</a>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <div style="padding: 1rem 0; text-align: center; color: var(--text-secondary);">All clear.</div>
+        <% } %>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,37 @@
+<div class="admin-sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">Booking Admin</div>
+  </div>
+  
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">OVERVIEW</div>
+    <a href="/admin/dashboard" class="<%= typeof activeTab !== 'undefined' && activeTab === 'dashboard' ? 'active' : '' %>">
+      <i class="fas fa-chart-line"></i> Dashboard
+    </a>
+
+    <div class="nav-section-label">OPERATIONS</div>
+    <a href="/admin/bookings" class="<%= typeof activeTab !== 'undefined' && activeTab === 'bookings' ? 'active' : '' %>">
+      <i class="fas fa-calendar-check"></i> Bookings
+    </a>
+    <a href="/admin/rooms" class="<%= typeof activeTab !== 'undefined' && activeTab === 'rooms' ? 'active' : '' %>">
+      <i class="fas fa-bed"></i> Rooms
+    </a>
+    <a href="/admin/tenants" class="<%= typeof activeTab !== 'undefined' && activeTab === 'tenants' ? 'active' : '' %>">
+      <i class="fas fa-house-user"></i> Tenants
+    </a>
+    <a href="/admin/users" class="<%= typeof activeTab !== 'undefined' && activeTab === 'users' ? 'active' : '' %>">
+      <i class="fas fa-users"></i> Users
+    </a>
+    <a href="/admin/maintenance" class="<%= typeof activeTab !== 'undefined' && activeTab === 'maintenance' ? 'active' : '' %>">
+      <i class="fas fa-tools"></i> Maintenance
+    </a>
+
+    <div class="nav-section-label">FINANCE</div>
+    <a href="/admin/rent-ledger" class="<%= typeof activeTab !== 'undefined' && activeTab === 'rent-ledger' ? 'active' : '' %>">
+      <i class="fas fa-file-invoice-dollar"></i> Rent Ledger
+    </a>
+    <a href="/admin/utilities" class="<%= typeof activeTab !== 'undefined' && activeTab === 'utilities' ? 'active' : '' %>">
+      <i class="fas fa-bolt"></i> Utilities
+    </a>
+  </nav>
+</div>

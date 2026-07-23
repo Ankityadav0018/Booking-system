@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>My Wishlist</h1>
+  <p>Rooms you've saved for later</p>
+</div>
+
+<% if (rooms && rooms.length > 0) { %>
+  <div class="rooms-grid-new" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+    <% rooms.forEach(room => { %>
+      <div class="room-card-new" style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.07); border: 1px solid #f0f0f0;">
+        <div style="position: relative; height: 180px; overflow: hidden;">
+          <img src="<%= room.images && room.images.length > 0 ? room.images[0] : (room.image || 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80') %>"
+            alt="<%= room.name %>" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy">
+          <button onclick="removeWishlist('<%= room._id %>', this.closest('.room-card-new'))"
+            style="position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.9); border: none; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; font-size: 1.1rem;"></button>
+        </div>
+        <div style="padding: 1.1rem;">
+          <h3 style="margin: 0 0 0.5rem 0; font-size: 1.1rem;"><%= room.name %></h3>
+          <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+            <span style="padding: 0.2rem 0.6rem; background: #f3f4f6; border-radius: 20px; font-size: 0.75rem;"><%= room.sharingType %> sharing</span>
+            <span style="padding: 0.2rem 0.6rem; background: #dbeafe; color: #1d4ed8; border-radius: 20px; font-size: 0.75rem;"><%= room.pgType %></span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <% if (room.monthlyRent) { %><strong style="color: #1e3c72;">₹<%= room.monthlyRent.toLocaleString() %>/mo</strong><% } %>
+              <% if (room.price) { %><div style="font-size: 0.82rem; color: #6b7280;">₹<%= room.price.toLocaleString() %>/night</div><% } %>
+            </div>
+            <% if (room.status === 'vacant') { %>
+              <a href="/book/<%= room._id %>" style="padding: 0.5rem 1rem; background: #2563eb; color: white; border-radius: 8px; text-decoration: none; font-size: 0.88rem; font-weight: 600;">Book</a>
+            <% } else { %>
+              <span style="padding: 0.5rem 1rem; background: #f3f4f6; color: #9ca3af; border-radius: 8px; font-size: 0.88rem;">Occupied</span>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } else { %>
+  <div style="text-align: center; padding: 4rem 2rem; color: #6b7280;">
+    <div style="font-size: 3rem; margin-bottom: 1rem;"></div>
+    <h3 style="color: #374151;">Your wishlist is empty</h3>
+    <p>Save rooms by clicking the heart icon while browsing.</p>
+    <a href="/home" class="btn btn-primary" style="margin-top: 1rem;">Browse Rooms</a>
+  </div>
+<% } %>
+
+<script>
+async function removeWishlist(roomId, card) {
+  const res = await fetch(`/api/wishlist/toggle/${roomId}`, { method: 'POST' });
+  const data = await res.json();
+  if (data.success && !data.wishlisted) {
+    card.style.opacity = '0';
+    card.style.transform = 'scale(0.95)';
+    card.style.transition = 'all 0.3s';
+    setTimeout(() => card.remove(), 300);
+  }
+}
+</script>
+
+<%- include('partials/footer') %>

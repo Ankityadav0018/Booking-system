@@ -1,0 +1,69 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { activeTab: 'rent-history' }) %>
+  <div class="admin-main-content">
+
+
+<div class="page-header">
+  <h1>Rent History — <%= room.name %></h1>
+  <p>Audit trail of all rent and deposit changes</p>
+</div>
+
+<div style="max-width: 800px;">
+  <div style="margin-bottom: 1rem;">
+    <a href="/admin/rooms" style="color: #2563eb; text-decoration: none;">← Back to Rooms</a>
+  </div>
+
+  <div style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e5e7eb;">
+    <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid #e5e7eb; background: #f9fafb;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+        <div>
+          <div style="font-size: 0.78rem; color: #6b7280; font-weight: 700; text-transform: uppercase;">Current Monthly Rent</div>
+          <div style="font-size: 1.3rem; font-weight: 800; color: #1e3c72;">₹<%= room.monthlyRent ? room.monthlyRent.toLocaleString() : 'Not set' %></div>
+        </div>
+        <div>
+          <div style="font-size: 0.78rem; color: #6b7280; font-weight: 700; text-transform: uppercase;">Security Deposit</div>
+          <div style="font-size: 1.3rem; font-weight: 800; color: #1e3c72;">₹<%= room.securityDeposit ? room.securityDeposit.toLocaleString() : 'Not set' %></div>
+        </div>
+        <div>
+          <div style="font-size: 0.78rem; color: #6b7280; font-weight: 700; text-transform: uppercase;">Total Changes</div>
+          <div style="font-size: 1.3rem; font-weight: 800; color: #374151;"><%= history.length %></div>
+        </div>
+      </div>
+    </div>
+
+    <% if (history && history.length > 0) { %>
+      <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr style="background: #f9fafb;">
+            <th style="padding: 0.75rem 1rem; text-align: left; font-size: 0.8rem; color: #6b7280; font-weight: 700; text-transform: uppercase;">Date</th>
+            <th style="padding: 0.75rem 1rem; text-align: left; font-size: 0.8rem; color: #6b7280; font-weight: 700; text-transform: uppercase;">Changed By</th>
+            <th style="padding: 0.75rem 1rem; text-align: right; font-size: 0.8rem; color: #6b7280; font-weight: 700; text-transform: uppercase;">Old Rent</th>
+            <th style="padding: 0.75rem 1rem; text-align: right; font-size: 0.8rem; color: #6b7280; font-weight: 700; text-transform: uppercase;">New Rent</th>
+            <th style="padding: 0.75rem 1rem; text-align: left; font-size: 0.8rem; color: #6b7280; font-weight: 700; text-transform: uppercase;">Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% history.slice().reverse().forEach(h => { %>
+            <tr style="border-bottom: 1px solid #f3f4f6;">
+              <td style="padding: 0.85rem 1rem; font-size: 0.9rem; color: #374151;"><%= new Date(h.changedAt).toLocaleDateString() %></td>
+              <td style="padding: 0.85rem 1rem; font-size: 0.9rem; color: #374151;"><%= h.changedBy || 'admin' %></td>
+              <td style="padding: 0.85rem 1rem; font-size: 0.9rem; text-align: right; color: #ef4444;">₹<%= h.oldMonthlyRent ? h.oldMonthlyRent.toLocaleString() : '—' %></td>
+              <td style="padding: 0.85rem 1rem; font-size: 0.9rem; text-align: right; font-weight: 700; color: #16a34a;">₹<%= h.newMonthlyRent ? h.newMonthlyRent.toLocaleString() : '—' %></td>
+              <td style="padding: 0.85rem 1rem; font-size: 0.9rem; color: #6b7280;"><%= h.reason || '—' %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <div style="text-align: center; padding: 3rem; color: #9ca3af;">
+        <p>No rent changes recorded yet.</p>
+        <p style="font-size: 0.85rem;">Rent history is recorded automatically when you change the monthly rent or security deposit from the Edit Room page.</p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+  </div>
+</div>
+<%- include('../partials/footer') %>

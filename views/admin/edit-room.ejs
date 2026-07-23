@@ -1,0 +1,183 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { activeTab: 'edit-room' }) %>
+  <div class="admin-main-content">
+
+
+  <div class="page-header">
+    <h1><%= room ? 'Edit Room' : 'Add New Room' %></h1>
+    <p><%= room ? 'Update room information' : 'Create a new room' %></p>
+  </div>
+
+  <div class="booking-container">
+    <div class="booking-form-card">
+      <form action="<%= room ? `/admin/rooms/edit/${room._id}` : '/admin/rooms/new' %>" method="POST" class="booking-form" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="name">Room Name *</label>
+          <input 
+            type="text" 
+            id="name" 
+            name="name" 
+            required
+            value="<%= room ? room.name : '' %>"
+            placeholder="e.g., Room 101"
+            class="form-input"
+          >
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="capacity">Capacity *</label>
+            <input 
+              type="number" 
+              id="capacity" 
+              name="capacity" 
+              required
+              min="1"
+              value="<%= room ? room.capacity : '' %>"
+              placeholder="Number of guests"
+              class="form-input"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="price">Price per Night (₹) *</label>
+            <input 
+              type="number" 
+              id="price" 
+              name="price" 
+              required
+              min="0"
+              step="0.01"
+              value="<%= room ? room.price : '' %>"
+              placeholder="e.g., 1000"
+              class="form-input"
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="status">Status *</label>
+          <select id="status" name="status" class="form-input" required>
+            <option value="vacant" <%= room && room.status === 'vacant' ? 'selected' : '' %>>Vacant</option>
+            <option value="occupied" <%= room && room.status === 'occupied' ? 'selected' : '' %>>Occupied</option>
+            <option value="maintenance" <%= room && room.status === 'maintenance' ? 'selected' : '' %>>Under Maintenance</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pgType">PG Type *</label>
+            <select id="pgType" name="pgType" class="form-input" required>
+              <option value="male" <%= room && room.pgType === 'male' ? 'selected' : '' %>>Male Only</option>
+              <option value="female" <%= room && room.pgType === 'female' ? 'selected' : '' %>>Female Only</option>
+              <option value="co-ed" <%= (!room || room.pgType === 'co-ed') ? 'selected' : '' %>>Co-ed</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="sharingType">Sharing Type *</label>
+            <select id="sharingType" name="sharingType" class="form-input" required>
+              <option value="single" <%= (!room || room.sharingType === 'single') ? 'selected' : '' %>>Single Occupancy</option>
+              <option value="double" <%= room && room.sharingType === 'double' ? 'selected' : '' %>>Double Sharing</option>
+              <option value="triple" <%= room && room.sharingType === 'triple' ? 'selected' : '' %>>Triple Sharing</option>
+              <option value="dorm" <%= room && room.sharingType === 'dorm' ? 'selected' : '' %>>Dormitory</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="monthlyRent">Monthly Rent (₹)</label>
+            <input type="number" id="monthlyRent" name="monthlyRent" min="0"
+              value="<%= room ? room.monthlyRent : '' %>" placeholder="e.g., 15000" class="form-input">
+          </div>
+          <div class="form-group">
+            <label for="securityDeposit">Security Deposit (₹)</label>
+            <input type="number" id="securityDeposit" name="securityDeposit" min="0"
+              value="<%= room ? room.securityDeposit : '' %>" placeholder="e.g., 30000" class="form-input">
+          </div>
+        </div>
+
+        <% if (room) { %>
+        <div class="form-group">
+          <label for="rentChangeReason">Reason for Rent Change (if applicable)</label>
+          <input type="text" id="rentChangeReason" name="rentChangeReason" class="form-input"
+            placeholder="e.g., Annual revision, market rate adjustment">
+          <small class="form-hint">This will be recorded in the rent history audit trail.</small>
+          <a href="/admin/rooms/<%= room._id %>/rent-history" style="font-size: 0.82rem; color: #2563eb;">View rent history →</a>
+        </div>
+        <% } %>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="noticePeriodDays">Notice Period (days)</label>
+            <input type="number" id="noticePeriodDays" name="noticePeriodDays" min="0"
+              value="<%= room ? (room.noticePeriodDays || 30) : 30 %>" class="form-input">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>Room Photos</label>
+          <div style="margin-bottom: 0.75rem;">
+            <label style="font-size: 0.85rem; font-weight: 600; color: #374151;">Upload Images (jpg, png, webp — max 5MB each)</label>
+            <input type="file" name="roomImages" multiple accept="image/jpeg,image/png,image/webp" class="form-input" style="padding: 0.5rem;">
+          </div>
+          <div style="margin-bottom: 0.75rem;">
+            <label style="font-size: 0.85rem; font-weight: 600; color: #374151;">Or add image URLs (one per line)</label>
+            <textarea name="imageUrls" rows="3" class="form-input"
+              placeholder="https://example.com/photo1.jpg&#10;https://example.com/photo2.jpg"><%= room && room.images && room.images.length > 0 ? room.images.join('\n') : (room && room.image ? room.image : '') %></textarea>
+          </div>
+          <% if (room && room.images && room.images.length > 0) { %>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem;">
+              <% room.images.slice(0, 4).forEach((img, i) => { %>
+                <img src="<%= img %>" alt="Room photo <%= i+1 %>" style="width: 80px; height: 60px; object-fit: cover; border-radius: 6px; border: 2px solid #e5e7eb;" onerror="this.style.display='none'">
+              <% }) %>
+              <% if (room.images.length > 4) { %><div style="width: 80px; height: 60px; background: #f3f4f6; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: #6b7280;">+<%= room.images.length - 4 %> more</div><% } %>
+            </div>
+          <% } %>
+        </div>
+        
+        <div class="form-group">
+          <label for="amenities">Amenities (comma-separated)</label>
+          <input 
+            type="text" 
+            id="amenities" 
+            name="amenities" 
+            value="<%= room && room.amenities ? room.amenities.join(', ') : '' %>"
+            placeholder="WiFi, TV, AC, Fridge, Gyser"
+            class="form-input"
+          >
+          <small class="form-hint">Separate amenities with commas (e.g., WiFi, AC, Geyser, Laundry, Food, Parking, CCTV, Power Backup)</small>
+        </div>
+
+        <div class="form-group">
+          <label for="landmarks">Nearby Landmarks (comma-separated)</label>
+          <input type="text" id="landmarks" name="landmarks" class="form-input"
+            value="<%= room && room.landmarks ? room.landmarks.join(', ') : '' %>"
+            placeholder="e.g., IIT Delhi, Hauz Khas Metro, Forum Mall">
+          <small class="form-hint">Help tenants find the PG relative to colleges, metro stations, offices</small>
+        </div>
+        
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea 
+            id="description" 
+            name="description" 
+            rows="4"
+            placeholder="Room description..."
+            class="form-input"
+          ><%= room && room.description ? room.description : '' %></textarea>
+      </div>
+
+      <div class="form-actions">
+        <a href="/admin/rooms" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary"><%= room ? 'Update Room' : 'Create Room' %></button>
+      </div>
+    </form>
+    </div>
+  </div>
+
+  </div>
+</div>
+<%- include('../partials/footer') %>

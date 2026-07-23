@@ -1,0 +1,131 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { activeTab: 'rooms' }) %>
+  <div class="admin-main-content">
+
+
+  <div class="page-header">
+    <h1>Manage Rooms</h1>
+    <p>Add, edit, or delete rooms</p>
+  </div>
+
+  <!-- Quick Access Navigation -->
+  <div class="admin-quick-nav">
+    <a href="/admin/bookings" class="nav-item">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Bookings</div>
+    </a>
+    <a href="/admin/rooms" class="nav-item active">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Rooms</div>
+    </a>
+    <a href="/admin/users" class="nav-item">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Users</div>
+    </a>
+    <a href="/admin/tenants" class="nav-item">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Tenants</div>
+    </a>
+    <a href="/admin/rent-ledger" class="nav-item">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Rent Ledger</div>
+    </a>
+    <a href="/admin/dashboard" class="nav-item">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Dashboard</div>
+    </a>
+  </div>
+
+  <% if (typeof query !== 'undefined' && query.success) { %>
+    <div class="alert alert-success">
+      <%= query.success %>
+    </div>
+  <% } %>
+  <% if (typeof query !== 'undefined' && query.error) { %>
+    <div class="alert alert-error">
+      <%= query.error %>
+    </div>
+  <% } %>
+
+  <div class="admin-actions">
+    <a href="/admin/rooms/new" class="btn btn-primary">Add New Room</a>
+  </div>
+
+  <div class="rooms-grid" style="margin-top: 2rem;">
+    <% if (rooms && rooms.length > 0) { %>
+        <% rooms.forEach(room => { %>
+        <div class="room-card admin-room-card">
+            <% if (room.image) { %>
+            <div class="room-image">
+              <img src="<%= room.image %>" alt="<%= room.name %>" onerror="this.src='https://via.placeholder.com/400x300?text=Room+Image'">
+            </div>
+          <% } %>
+          <div class="room-header">
+            <h2><%= room.name %></h2>
+            <span class="status-badge status-<%= room.status %>"><%= room.status %></span>
+          </div>
+          
+          <div class="room-details">
+            <p class="detail-item">Capacity: <%= room.capacity %> guests</p>
+            <p class="detail-item price"> ₹<%= room.price %>/night</p>
+            <% if (room.amenities && room.amenities.length > 0) { %>
+              <div class="amenities">
+                <strong>Amenities:</strong>
+                <ul class="amenities-list">
+                  <% room.amenities.forEach(amenity => { %>
+                    <li><%= amenity %></li>
+                  <% }); %>
+                </ul>
+              </div>
+            <% } %>
+            <% if (room.description) { %>
+              <p class="description"><%= room.description %></p>
+                <% } %>
+              </div>
+
+          <div class="room-footer">
+            <div class="admin-room-actions">
+              <a href="/admin/rooms/edit/<%= room._id %>" class="btn btn-small btn-primary">Edit</a>
+              <a href="/admin/rooms/<%= room._id %>/rent-history" class="btn btn-small btn-secondary">Rent History</a>
+              <button onclick="deleteRoom('<%= room._id %>', '<%= room.name %>')" class="btn btn-small btn-danger">Delete</button>
+              </div>
+            </div>
+          </div>
+        <% }); %>
+    <% } else { %>
+      <div class="empty-state">
+        <p>No rooms found. Add your first room!</p>
+        <a href="/admin/rooms/new" class="btn btn-primary">Add Room</a>
+      </div>
+    <% } %>
+  </div>
+
+  <script>
+    async function deleteRoom(roomId, roomName) {
+      if (!confirm(`Are you sure you want to delete "${roomName}"? This action cannot be undone.`)) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/admin/room/${roomId}`, {
+          method: 'DELETE',
+        });
+        
+        const data = await response.json();
+        
+          if (data.success) {
+            alert(data.message);
+            location.reload();
+          } else {
+          alert(data.message || 'Error deleting room');
+          }
+      } catch (error) {
+        alert('Error deleting room: ' + error.message);
+      }
+    }
+  </script>
+
+  </div>
+</div>
+<%- include('../partials/footer') %>

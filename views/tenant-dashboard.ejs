@@ -1,0 +1,301 @@
+<%- include('partials/header') %>
+
+<style>
+.td-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.td-card { background: var(--card-bg); border-radius: var(--border-radius); padding: 1.5rem; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
+.td-card h2 { font-size: 1.1rem; font-weight: 700; margin: 0 0 1.25rem 0; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem; }
+.td-stat { background: var(--bg-color); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); }
+.td-stat-label { font-size: 0.78rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; margin-bottom: 0.2rem; }
+.td-stat-value { font-size: 1.2rem; font-weight: 800; color: var(--primary-color); }
+.ledger-row { display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 0; border-bottom: 1px solid var(--border-color); }
+.ledger-row:last-child { border-bottom: none; }
+.maint-row { padding: 0.85rem; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 0.5rem; }
+.star-rating { display: flex; gap: 4px; cursor: pointer; }
+.star { font-size: 1.5rem; color: #d1d5db; transition: color 0.15s; }
+.star.active, .star:hover, .star.hover { color: #f59e0b; }
+@media (max-width: 700px) { .td-grid { grid-template-columns: 1fr; } }
+.alert-success-bar { background: #d1fae5; color: #065f46; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 500; }
+.alert-error-bar { background: #fee2e2; color: #991b1b; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 500; }
+</style>
+
+<div class="page-header">
+  <h1>Tenant Dashboard</h1>
+  <p>Manage your PG stay, rent, and maintenance</p>
+</div>
+
+<% if (typeof query !== 'undefined' && query.success) { %>
+  <div class="alert-success-bar"> <%= query.success %></div>
+<% } %>
+<% if (typeof query !== 'undefined' && query.error) { %>
+  <div class="alert-error-bar"> <%= query.error %></div>
+<% } %>
+<% const q = typeof locals.req !== 'undefined' ? locals.req.query : {}; %>
+
+<div style="max-width: 1000px; margin: 0 auto;">
+
+  <!-- Room Info Bar -->
+  <div class="td-card" style="margin-bottom: 1.5rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem;">
+      <div class="td-stat">
+        <div class="td-stat-label">Your Room</div>
+        <div class="td-stat-value"><%= room.name %></div>
+      </div>
+      <div class="td-stat">
+        <div class="td-stat-label">Move-in Date</div>
+        <div class="td-stat-value"><%= booking.checkInDate.toLocaleDateString() %></div>
+      </div>
+      <% if (booking.expectedMoveOutDate) { %>
+      <div class="td-stat">
+        <div class="td-stat-label">Expected Move-out</div>
+        <div class="td-stat-value" style="color: #d97706;"><%= booking.expectedMoveOutDate.toLocaleDateString() %></div>
+      </div>
+      <% } %>
+      <div class="td-stat">
+        <div class="td-stat-label">Monthly Rent</div>
+        <div class="td-stat-value">₹<%= room.monthlyRent ? room.monthlyRent.toLocaleString() : (room.price * 30).toLocaleString() %></div>
+      </div>
+      <div class="td-stat">
+        <div class="td-stat-label">KYC Status</div>
+        <div>
+          <span class="status-badge status-<%= booking.kycStatus === 'verified' ? 'confirmed' : 'pending' %>"><%= booking.kycStatus %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="td-grid">
+
+    <!-- Rent Ledger -->
+    <div class="td-card">
+      <h2>Rent Ledger</h2>
+      <% if (ledgers && ledgers.length > 0) { %>
+        <% ledgers.forEach(ledger => { %>
+          <div class="ledger-row">
+            <div>
+              <strong>
+                <%= ledger.ledgerType === 'utility' ? ' Utility Bill' : ' Rent' %> - 
+                <%= new Date(ledger.month).toLocaleDateString('default', { month: 'long', year: 'numeric' }) %>
+              </strong>
+              <div style="font-size: 0.8rem; color: #6b7280; margin-top: 0.15rem;">Due: <%= new Date(ledger.dueDate).toLocaleDateString() %></div>
+              <% if (ledger.penaltyApplied) { %>
+                <div style="font-size: 0.75rem; color: #dc2626; margin-top: 0.15rem; font-weight: 600;">+ Late Fee Applied</div>
+              <% } %>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-weight: 700; margin-bottom: 0.25rem; color: <%= ledger.penaltyApplied ? '#dc2626' : 'inherit' %>;">₹<%= ledger.amountDue.toLocaleString() %></div>
+              <span class="status-badge status-<%= ledger.status === 'paid' ? 'confirmed' : (ledger.status === 'overdue' ? 'cancelled' : 'pending') %>"><%= ledger.status %></span>
+              <% if (ledger.status !== 'paid') { %>
+                <button class="btn btn-sm btn-primary" onclick="payRent('<%= ledger._id %>', <%= ledger.amountDue %>)" style="margin-top: 0.4rem; font-size: 0.78rem; display: block; width: 100%;">Pay Now</button>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <p style="color: #9ca3af; text-align: center; padding: 1.5rem 0;">No rent records yet.</p>
+      <% } %>
+    </div>
+
+    <!-- Utility Bills -->
+    <div class="td-card">
+      <h2>Utility Bills</h2>
+      <% if (typeof utilityBills !== 'undefined' && utilityBills.length > 0) { %>
+        <% utilityBills.forEach(bill => { %>
+          <div class="ledger-row">
+            <div>
+              <strong><%= bill.billType.charAt(0).toUpperCase() + bill.billType.slice(1) %></strong>
+              <div style="font-size: 0.8rem; color: #6b7280; margin-top: 0.15rem;">Month: <%= new Date(bill.billingMonth).toLocaleDateString('default', { month: 'long', year: 'numeric' }) %></div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-weight: 700; margin-bottom: 0.25rem;">₹<%= bill.totalAmount.toLocaleString() %></div>
+              <span class="status-badge status-<%= bill.status === 'processed' ? 'confirmed' : 'pending' %>"><%= bill.status %></span>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <p style="color: #9ca3af; text-align: center; padding: 1.5rem 0;">No utility bills found.</p>
+      <% } %>
+    </div>
+
+    <!-- Maintenance -->
+    <div class="td-card">
+      <h2>Maintenance</h2>
+      <form action="/tenant/maintenance/new" method="POST" style="margin-bottom: 1.5rem;">
+        <div style="margin-bottom: 0.75rem;">
+          <textarea name="description" required rows="2" class="form-control" placeholder="Describe the issue (e.g., AC not working)..." style="width: 100%; resize: vertical;"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Request</button>
+      </form>
+      <% if (maintenanceRequests && maintenanceRequests.length > 0) { %>
+        <% maintenanceRequests.slice(0, 5).forEach(req => { %>
+          <div class="maint-row">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+              <span class="status-badge status-<%= req.status === 'resolved' ? 'confirmed' : 'pending' %>"><%= req.status.replace('_', ' ') %></span>
+              <small style="color: #9ca3af;"><%= new Date(req.raisedAt).toLocaleDateString() %></small>
+            </div>
+            <p style="font-size: 0.88rem; margin: 0; color: #374151;"><%= req.description %></p>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <p style="color: #9ca3af; text-align: center;">No requests yet.</p>
+      <% } %>
+    </div>
+
+  </div>
+
+  <!-- Notice to Vacate -->
+  <div class="td-card" style="margin-top: 1.5rem;">
+    <h2>Notice to Vacate</h2>
+    <% if (booking.noticeGivenDate) { %>
+      <div style="background: #fef3c7; border: 1px solid #fde68a; border-radius: 10px; padding: 1rem; display: flex; gap: 1rem; align-items: flex-start;">
+        <div style="font-size: 1.5rem;"></div>
+        <div>
+          <strong>Notice Submitted</strong>
+          <p style="margin: 0.25rem 0 0 0; font-size: 0.9rem; color: #6b7280;">Notice given on <strong><%= new Date(booking.noticeGivenDate).toLocaleDateString() %></strong>.
+            Expected move-out: <strong><%= booking.expectedMoveOutDate ? new Date(booking.expectedMoveOutDate).toLocaleDateString() : 'Not set' %></strong>.
+          </p>
+        </div>
+      </div>
+    <% } else { %>
+      <p style="color: #6b7280; font-size: 0.9rem; margin-bottom: 1rem;">If you wish to vacate, please provide at least <strong><%= room.noticePeriodDays || 30 %> days' notice</strong>. Once submitted, this cannot be undone without contacting admin.
+      </p>
+      <form action="/tenant/notice" method="POST" onsubmit="return confirm('Are you sure you want to submit a notice to vacate? This action cannot be easily reversed.');">
+        <div style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 200px;">
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: #374151;">Expected Move-out Date</label>
+            <input type="date" name="expectedMoveOutDate" required class="form-control"
+              min="<%= (() => { const d = new Date(); d.setDate(d.getDate() + (room.noticePeriodDays || 30)); return d.toISOString().split('T')[0]; })() %>">
+          </div>
+          <button type="submit" class="btn" style="background: #dc2626; color: white; padding: 0.65rem 1.5rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer;">Submit Notice
+          </button>
+        </div>
+      </form>
+    <% } %>
+  </div>
+
+  <!-- Review Your Room -->
+  <div class="td-card" style="margin-top: 1.5rem;">
+    <h2>Write a Review</h2>
+    <form id="reviewForm">
+      <div class="star-rating" id="starRating" style="margin-bottom: 1rem;">
+        <% for(let i = 1; i <= 5; i++) { %>
+          <span class="star" data-val="<%= i %>" onclick="setRating(<%= i %>)"></span>
+        <% } %>
+      </div>
+      <input type="hidden" id="ratingInput" value="0">
+      <textarea id="reviewComment" rows="3" class="form-control" placeholder="Share your experience staying here..." style="width: 100%; margin-bottom: 0.75rem; resize: vertical;"></textarea>
+      <button type="button" onclick="submitReview('<%= room._id %>')" class="btn btn-primary">Submit Review</button>
+      <div id="reviewMsg" style="margin-top: 0.5rem; font-size: 0.88rem;"></div>
+    </form>
+  </div>
+
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+// Star rating
+let selectedRating = 0;
+function setRating(val) {
+  selectedRating = val;
+  document.getElementById('ratingInput').value = val;
+  document.querySelectorAll('.star').forEach((s, i) => {
+    s.classList.toggle('active', i < val);
+  });
+}
+document.querySelectorAll('.star').forEach(s => {
+  s.addEventListener('mouseenter', () => {
+    const v = parseInt(s.dataset.val);
+    document.querySelectorAll('.star').forEach((s2, i) => s2.classList.toggle('hover', i < v));
+  });
+  s.addEventListener('mouseleave', () => {
+    document.querySelectorAll('.star').forEach(s2 => s2.classList.remove('hover'));
+  });
+});
+
+async function submitReview(roomId) {
+  const rating = selectedRating;
+  const comment = document.getElementById('reviewComment').value.trim();
+  const msg = document.getElementById('reviewMsg');
+  if (!rating) { msg.textContent = 'Please select a rating.'; msg.style.color = '#dc2626'; return; }
+  const res = await fetch(`/api/rooms/${roomId}/reviews`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rating, comment })
+  });
+  const data = await res.json();
+  if (data.success) {
+    msg.textContent = ' Review submitted! Thank you.';
+    msg.style.color = '#16a34a';
+    document.getElementById('reviewComment').value = '';
+    setRating(0);
+  } else {
+    msg.textContent = data.message || 'Error submitting review.';
+    msg.style.color = '#dc2626';
+  }
+}
+
+// Razorpay rent payment
+function payRent(ledgerId, amount) {
+  fetch('/api/payment/create-order', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ amount: amount, receiptType: 'rent', receiptId: ledgerId })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      if (data.mock) {
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/api/payment/verify';
+        var fields = {
+          razorpay_order_id: data.order.id,
+          razorpay_payment_id: 'pay_mock_' + Date.now(),
+          razorpay_signature: 'mock_signature',
+          receiptType: 'rent',
+          receiptId: ledgerId,
+          isMock: 'true'
+        };
+        for (var key in fields) {
+          var hf = document.createElement('input');
+          hf.type = 'hidden'; hf.name = key; hf.value = fields[key];
+          form.appendChild(hf);
+        }
+        document.body.appendChild(form);
+        alert('Dev Mode: Simulating successful payment!');
+        form.submit();
+        return;
+      }
+      var rzp = new Razorpay({
+        key: '<%= typeof razorpayKeyId !== "undefined" ? razorpayKeyId : "" %>',
+        amount: data.order.amount,
+        currency: 'INR',
+        name: 'PG Room Booking',
+        description: 'Rent Payment',
+        order_id: data.order.id,
+        handler: function(response) {
+          var form = document.createElement('form');
+          form.method = 'POST';
+          form.action = '/api/payment/verify';
+          var fields = {
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+            receiptType: 'rent', receiptId: ledgerId, isMock: 'false'
+          };
+          for (var key in fields) {
+            var hf = document.createElement('input');
+            hf.type = 'hidden'; hf.name = key; hf.value = fields[key];
+            form.appendChild(hf);
+          }
+          document.body.appendChild(form);
+          form.submit();
+        },
+        theme: { color: '#2563eb' }
+      });
+      rzp.open();
+    } else { alert('Error creating order'); }
+  });
+}
+</script>
+
+<%- include('partials/footer') %>

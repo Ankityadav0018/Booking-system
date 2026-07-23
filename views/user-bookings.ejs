@@ -1,0 +1,104 @@
+<%- include('partials/header') %>
+
+  <div class="page-header">
+    <h1>My Bookings</h1>
+    <p>View your booking history</p>
+  </div>
+
+  <!-- Simple Filters -->
+  <div class="filters-section">
+    <form method="GET" action="/bookings" class="filters-form">
+      <div class="filter-group">
+        <label for="dateFrom">From Date:</label>
+        <input 
+          type="date" 
+          name="dateFrom" 
+          id="dateFrom"
+          value="<%= filters.dateFrom %>"
+        >
+      </div>
+
+      <div class="filter-group">
+        <label for="dateTo">To Date:</label>
+        <input 
+          type="date" 
+          name="dateTo" 
+          id="dateTo"
+          value="<%= filters.dateTo %>"
+        >
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="/bookings" class="btn btn-secondary">Clear</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Bookings Table -->
+  <div class="bookings-container">
+    <% if (bookings && bookings.length > 0) { %>
+      <div class="bookings-table-wrapper">
+        <table class="bookings-table">
+          <thead>
+            <tr>
+              <th>Room</th>
+              <th>Check-in</th>
+              <th>Check-out</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% bookings.forEach(booking => { %>
+              <tr class="booking-row status-<%= booking.status %>">
+                <td>
+                  <strong><%= booking.room ? booking.room.name : 'N/A' %></strong>
+                </td>
+                <td>
+                  <%= new Date(booking.checkInDate || booking.date).toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                  }) %>
+                </td>
+                <td>
+                  <%= new Date(booking.checkOutDate || new Date(new Date(booking.date).setDate(new Date(booking.date).getDate() + 1))).toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                  }) %>
+                </td>
+                <td class="amount-cell">
+                  <strong>₹<%= (booking.amount || 0).toLocaleString() %></strong>
+                </td>
+                <td>
+                  <span class="status-badge status-<%= booking.status %>">
+                    <%= booking.status.charAt(0).toUpperCase() + booking.status.slice(1) %>
+                  </span>
+                </td>
+                <td>
+                  <a href="/booking/<%= booking._id %>" class="btn btn-sm btn-primary">View</a>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="bookings-footer">
+        <p>Showing <strong><%= bookings.length %></strong> booking(s)</p>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <div class="empty-icon"></div>
+        <h2>No Bookings Found</h2>
+        <p>You haven't made any bookings yet.</p>
+        <a href="/" class="btn btn-primary">Book a Room</a>
+      </div>
+    <% } %>
+  </div>
+
+<%- include('partials/footer') %>
+

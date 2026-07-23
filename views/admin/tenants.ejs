@@ -1,0 +1,89 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { activeTab: 'tenants' }) %>
+  <div class="admin-main-content">
+
+
+<div class="page-header">
+  <h1>PG Tenants</h1>
+  <p>Manage all long-term tenants across your properties.</p>
+</div>
+
+<!-- Quick Access Navigation -->
+<div class="admin-quick-nav">
+  <a href="/admin/bookings" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Bookings</div>
+  </a>
+  <a href="/admin/rooms" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Rooms</div>
+  </a>
+  <a href="/admin/users" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Users</div>
+  </a>
+  <a href="/admin/tenants" class="nav-item active">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Tenants</div>
+  </a>
+  <a href="/admin/rent-ledger" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Rent Ledger</div>
+  </a>
+  <a href="/admin/dashboard" class="nav-item">
+    <div class="nav-icon"></div>
+    <div class="nav-label">Dashboard</div>
+  </a>
+</div>
+
+<div class="admin-card">
+  <div class="table-responsive">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Tenant Name</th>
+          <th>Room</th>
+          <th>Move-in Date</th>
+          <th>Status</th>
+          <th>KYC Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (tenants && tenants.length > 0) { %>
+          <% tenants.forEach(tenant => { %>
+            <tr>
+              <td>
+                <strong><%= tenant.user %></strong><br>
+                <small><%= tenant.email %></small><br>
+                <small><%= tenant.phone %></small>
+              </td>
+              <td><%= tenant.room ? tenant.room.name : 'Unknown Room' %></td>
+              <td><%= new Date(tenant.checkInDate).toLocaleDateString() %></td>
+              <td><span class="status-badge status-<%= tenant.status %>"><%= tenant.status %></span></td>
+              <td>
+                <span class="status-badge status-<%= tenant.userId && tenant.userId.kycStatus === 'verified' ? 'confirmed' : 'pending' %>">
+                  <%= tenant.userId ? tenant.userId.kycStatus : 'pending' %>
+                </span>
+              </td>
+              <td>
+                <a href="/admin/booking/<%= tenant._id %>" class="btn btn-sm btn-primary">View</a>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="7" class="text-center">No tenants found.</td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</body>
+</html>
+
+  </div>
+</div>

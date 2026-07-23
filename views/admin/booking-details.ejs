@@ -1,0 +1,166 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { activeTab: 'booking-details' }) %>
+  <div class="admin-main-content">
+
+
+  <div class="page-header">
+    <h1>Booking Details</h1>
+    <p>Complete booking information</p>
+  </div>
+
+  <!-- Quick Access Navigation -->
+  <div class="admin-quick-nav">
+    <a href="/admin/bookings" class="nav-item">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Bookings</div>
+    </a>
+    <a href="/admin/rooms" class="nav-item">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Rooms</div>
+    </a>
+    <a href="/admin/users" class="nav-item">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Users</div>
+    </a>
+    <a href="/admin/dashboard" class="nav-item">
+      <div class="nav-icon"></div>
+      <div class="nav-label">Dashboard</div>
+    </a>
+  </div>
+
+  <div class="booking-container">
+    <div class="payment-card">
+      <div class="booking-summary">
+        <h3>Booking Information</h3>
+        <div class="summary-item">
+          <span class="label">Booking ID:</span>
+          <span class="value"><%= booking.bookingNumber || booking._id %></span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Status:</span>
+          <span class="value">
+            <span class="status-badge status-<%= booking.status %>">
+              <%= booking.status.charAt(0).toUpperCase() + booking.status.slice(1) %>
+            </span>
+          </span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Guest Name:</span>
+          <span class="value"><strong><%= booking.user %></strong></span>
+        </div>
+        <% if (booking.email) { %>
+          <div class="summary-item">
+            <span class="label">Email:</span>
+            <span class="value"> <%= booking.email %></span>
+          </div>
+        <% } %>
+        <% if (booking.phone) { %>
+          <div class="summary-item">
+            <span class="label">Phone:</span>
+            <span class="value"> <%= booking.phone %></span>
+          </div>
+        <% } %>
+        <% if (booking.checkInDate && booking.checkOutDate) { %>
+          <div class="summary-item">
+            <span class="label">Check-in Date:</span>
+            <span class="value">
+              <%= new Date(booking.checkInDate).toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+              }) %>
+            </span>
+          </div>
+          <div class="summary-item">
+            <span class="label">Check-out Date:</span>
+            <span class="value">
+              <%= new Date(booking.checkOutDate).toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+              }) %>
+            </span>
+          </div>
+          <% 
+            const nights = Math.ceil((new Date(booking.checkOutDate) - new Date(booking.checkInDate)) / (1000 * 60 * 60 * 24));
+          %>
+          <div class="summary-item">
+            <span class="label">Duration:</span>
+            <span class="value"><%= nights %> night<%= nights !== 1 ? 's' : '' %></span>
+          </div>
+        <% } else { %>
+          <div class="summary-item">
+            <span class="label">Booking Date:</span>
+            <span class="value">
+              <%= new Date(booking.date).toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+              }) %>
+            </span>
+          </div>
+        <% } %>
+        <% if (booking.room && booking.room.name) { %>
+          <div class="summary-item">
+            <span class="label">Room:</span>
+            <span class="value"><strong><%= booking.room.name %></strong></span>
+          </div>
+          <% if (booking.room.capacity) { %>
+            <div class="summary-item">
+              <span class="label">Room Capacity:</span>
+              <span class="value"><%= booking.room.capacity %> guests</span>
+            </div>
+          <% } %>
+        <% } %>
+        <div class="summary-item">
+          <span class="label">Amount:</span>
+          <span class="value"><strong>₹<%= (booking.amount || 0).toLocaleString() %></strong></span>
+        </div>
+        <% if (booking.paymentDate) { %>
+          <div class="summary-item">
+            <span class="label">Payment Date:</span>
+            <span class="value">
+              <%= new Date(booking.paymentDate).toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+              }) %>
+            </span>
+          </div>
+        <% } %>
+        <div class="summary-item">
+          <span class="label">Created At:</span>
+          <span class="value">
+            <%= new Date(booking.createdAt).toLocaleDateString('en-US', { 
+              weekday: 'long', 
+              year: 'numeric', 
+              month: 'long', 
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            }) %>
+          </span>
+        </div>
+      </div>
+
+      <div class="form-actions" style="margin-top: 2rem;">
+        <% if (booking.status !== 'cancelled') { %>
+          <a href="/admin/cancel/<%= booking._id %>" class="btn btn-danger" onclick="return confirm('Are you sure you want to cancel this booking?')">Cancel Booking
+          </a>
+        <% } %>
+        <a href="/admin/bookings" class="btn btn-secondary">← Back to Bookings</a>
+      </div>
+    </div>
+  </div>
+
+  </div>
+</div>
+<%- include('../partials/footer') %>
+
