@@ -392,8 +392,6 @@ exports.updateMaintenanceStatus = asyncHandler(async (req, res) => {
   res.redirect('/admin/maintenance');
 });
 
-const UtilityBill = require('../models/UtilityBill.model');
-
 // Get Utility Bills
 exports.getUtilities = asyncHandler(async (req, res) => {
   const bills = await UtilityBill.find().populate('roomId').populate('uploadedBy').sort({ billingMonth: -1 });
