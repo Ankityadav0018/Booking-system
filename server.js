@@ -14,10 +14,11 @@ const adminRoutes = require('./routes/admin.routes');
 // Connect to database
 connectDB();
 
-// Initialize Cron Jobs
-const initCronJobs = require('./cron/jobs');
-initCronJobs();
-
+// Initialize Cron Jobs (Skip in Vercel serverless environment)
+if (!process.env.VERCEL) {
+  const initCronJobs = require('./cron/jobs');
+  initCronJobs();
+}
 const app = express();
 
 // Security middleware - relaxed CSP for development

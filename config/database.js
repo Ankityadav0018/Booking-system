@@ -10,7 +10,10 @@ const connectDB = async () => {
     console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
     console.error('Database connection error:', error.message);
-    process.exit(1);
+    // Don't crash the serverless function entirely on Vercel
+    if (!process.env.VERCEL) {
+      process.exit(1);
+    }
   }
 };
 
