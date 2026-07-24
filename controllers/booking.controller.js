@@ -352,10 +352,12 @@ exports.getUserBookings = asyncHandler(async (req, res) => {
     }
   }
   
-  // Get user's bookings
+  // Get user's bookings — .lean() returns plain JS objects, skipping Mongoose
+  // document hydration. For a render-only list this saves meaningful overhead.
   const bookings = await Booking.find(query)
-    .populate('room')
+    .populate('room', 'name image price monthlyRent sharingType pgType')
     .sort({ date: -1, createdAt: -1 })
+    .lean()
     .limit(50);
   
   res.render('user-bookings', {
@@ -487,19 +489,29 @@ exports.getAllBookings = asyncHandler(async (req, res) => {
     .sort(sortOption)
     .limit(100);
   
-  // Get statistics
+  // Replace 4 sequential countDocuments + 1 aggregate with a single $facet
+  // pipeline — one round-trip to MongoDB instead of five.
+  const [statsResult] = await Booking.aggregate([
+    {
+      $facet: {
+        total:     [{ $count: 'n' }],
+        confirmed: [{ $match: { status: 'confirmed' } }, { $count: 'n' }],
+        pending:   [{ $match: { status: 'pending' } }, { $count: 'n' }],
+        cancelled: [{ $match: { status: 'cancelled' } }, { $count: 'n' }],
+        revenue:   [
+          { $match: { status: 'confirmed' } },
+          { $group: { _id: null, total: { $sum: { $ifNull: ['$amount', 0] } } } },
+        ],
+      },
+    },
+  ]);
+
   const stats = {
-    total: await Booking.countDocuments(),
-    confirmed: await Booking.countDocuments({ status: 'confirmed' }),
-    pending: await Booking.countDocuments({ status: 'pending' }),
-    cancelled: await Booking.countDocuments({ status: 'cancelled' }),
-    totalRevenue: await Booking.aggregate([
-      { $match: { status: 'confirmed' } },
-      { $group: { _id: null, total: { $sum: { $ifNull: ['$amount', 0] } } } },
-    ]).then(result => {
-      const revenue = result[0]?.total || 0;
-      return typeof revenue === 'number' ? revenue : 0;
-    }),
+    total:        statsResult.total[0]?.n     || 0,
+    confirmed:    statsResult.confirmed[0]?.n || 0,
+    pending:      statsResult.pending[0]?.n   || 0,
+    cancelled:    statsResult.cancelled[0]?.n || 0,
+    totalRevenue: statsResult.revenue[0]?.total || 0,
   };
   
   // Get today's bookings

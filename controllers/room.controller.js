@@ -41,12 +41,15 @@ exports.getAllRooms = asyncHandler(async (req, res) => {
     ];
   }
 
-  const rooms = await Room.find(filter).sort({ name: 1 });
+  // .lean() returns plain JS objects instead of full Mongoose documents.
+  // Since we only render the list (no save/validation needed), this cuts
+  // per-document hydration overhead significantly on large room sets.
+  const rooms = await Room.find(filter).sort({ name: 1 }).lean();
 
   // Fetch user's wishlist to mark rooms
   let wishlistedIds = [];
   if (req.session && req.session.userId) {
-    const wishItems = await Wishlist.find({ userId: req.session.userId }, 'roomId');
+    const wishItems = await Wishlist.find({ userId: req.session.userId }, 'roomId').lean();
     wishlistedIds = wishItems.map(w => w.roomId.toString());
   }
 

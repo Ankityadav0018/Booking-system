@@ -52,5 +52,8 @@ const rentLedgerSchema = new mongoose.Schema({
 
 rentLedgerSchema.index({ tenantId: 1, month: 1 });
 rentLedgerSchema.index({ status: 1 });
+// dueDate index: used in getRentLedger sort and overdue cron jobs
+rentLedgerSchema.index({ dueDate: 1 });
+rentLedgerSchema.index({ roomId: 1 });
 
 module.exports = mongoose.model('RentLedger', rentLedgerSchema);

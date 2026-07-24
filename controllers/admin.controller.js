@@ -135,7 +135,7 @@ exports.getDashboard = asyncHandler(async (req, res) => {
 });
 // Get all rooms for management
 exports.getAllRooms = asyncHandler(async (req, res) => {
-  const rooms = await Room.find().sort({ name: 1 });
+  const rooms = await Room.find().sort({ name: 1 }).lean();
   
   res.render('admin/rooms', {
     rooms,
@@ -289,7 +289,7 @@ exports.deleteUser = asyncHandler(async (req, res) => {
 
 // Get all users
 exports.getAllUsers = asyncHandler(async (req, res) => {
-  const users = await User.find().sort({ createdAt: -1 });
+  const users = await User.find().sort({ createdAt: -1 }).lean();
   res.render('admin/users', {
     users,
     title: 'Manage Users',
@@ -320,9 +320,10 @@ exports.createAdmin = asyncHandler(async (req, res) => {
 // Get Tenants
 exports.getTenants = asyncHandler(async (req, res) => {
   const tenants = await Booking.find({ bookingType: 'long_term' })
-    .populate('room')
-    .populate('userId')
-    .sort({ checkInDate: -1 });
+    .populate('room', 'name image price monthlyRent')
+    .populate('userId', 'name email phone')
+    .sort({ checkInDate: -1 })
+    .lean();
 
   res.render('admin/tenants', {
     tenants,
@@ -333,9 +334,10 @@ exports.getTenants = asyncHandler(async (req, res) => {
 // Get Rent Ledger
 exports.getRentLedger = asyncHandler(async (req, res) => {
   const ledgers = await RentLedger.find()
-    .populate('tenantId')
-    .populate('roomId')
-    .sort({ dueDate: 1 });
+    .populate('tenantId', 'name email phone')
+    .populate('roomId', 'name')
+    .sort({ dueDate: 1 })
+    .lean();
 
   res.render('admin/rent-ledger', {
     ledgers,

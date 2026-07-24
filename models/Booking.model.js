@@ -121,5 +121,10 @@ bookingSchema.index({ user: 1 });
 bookingSchema.index({ userId: 1 });
 bookingSchema.index({ date: 1 });
 bookingSchema.index({ bookingType: 1, status: 1 });
+// Compound index for date-range overlap conflict check in booking.controller.js
+bookingSchema.index({ room: 1, status: 1, checkInDate: 1, checkOutDate: 1 });
+// For vacancy and checkout-range lookups on the admin dashboard
+bookingSchema.index({ status: 1, checkOutDate: 1 });
+bookingSchema.index({ status: 1, expectedMoveOutDate: 1 });
 
 module.exports = mongoose.model('Booking', bookingSchema);
