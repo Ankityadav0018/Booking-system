@@ -35,6 +35,9 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
+// Trust first proxy (essential for Vercel/production where Node is behind a reverse proxy)
+app.set('trust proxy', 1);
+
 // Session configuration
 app.use(session({
   secret: process.env.SESSION_SECRET || 'your-secret-key-change-this-in-production',
