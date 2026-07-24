@@ -12,13 +12,10 @@ const wishlistController = require('../controllers/wishlist.controller');
 const notificationController = require('../controllers/notification.controller');
 const multer = require('multer');
 const path = require('path');
+const { getStorage } = require('../config/cloudinary');
 
-const kycStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, 'public/uploads/kyc/'),
-  filename: (req, file, cb) => cb(null, 'kyc-' + Date.now() + '-' + Math.round(Math.random() * 1E9) + path.extname(file.originalname))
-});
 const uploadKyc = multer({
-  storage: kycStorage,
+  storage: getStorage('bliss-pg/kyc'),
   limits: { fileSize: 5 * 1024 * 1024 },
 });
 

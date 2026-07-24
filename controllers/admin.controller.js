@@ -190,7 +190,7 @@ exports.saveRoom = asyncHandler(async (req, res) => {
     imagesArray = urlList.map(u => u.trim()).filter(u => u);
   }
   if (req.files && req.files.length > 0) {
-    const uploadedPaths = req.files.map(f => '/uploads/rooms/' + f.filename);
+    const uploadedPaths = req.files.map(f => f.path);
     imagesArray = imagesArray.concat(uploadedPaths);
   }
 
@@ -417,7 +417,7 @@ exports.uploadUtilityBill = asyncHandler(async (req, res) => {
     billType,
     billingMonth: new Date(billingMonth),
     totalAmount,
-    billFile: '/uploads/bills/' + req.file.filename,
+    billFile: req.file.path,
     uploadedBy: req.session.userId,
     status: 'processed'
   });

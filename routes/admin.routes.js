@@ -6,14 +6,11 @@ const reviewController = require('../controllers/review.controller');
 const { requireAdmin } = require('../middleware/auth.middleware');
 const multer = require('multer');
 const path = require('path');
+const { getStorage } = require('../config/cloudinary');
 
 // Configure multer for utility bill uploads
-const billStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, 'public/uploads/bills/'),
-  filename: (req, file, cb) => cb(null, Date.now() + '-' + Math.round(Math.random() * 1E9) + path.extname(file.originalname))
-});
 const uploadBill = multer({
-  storage: billStorage,
+  storage: getStorage('bliss-pg/bills'),
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
   fileFilter: (req, file, cb) => {
     const allowed = /pdf|jpg|jpeg|png/;
@@ -25,12 +22,8 @@ const uploadBill = multer({
 });
 
 // Configure multer for room image uploads
-const roomImageStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, 'public/uploads/rooms/'),
-  filename: (req, file, cb) => cb(null, 'room-' + Date.now() + '-' + Math.round(Math.random() * 1E9) + path.extname(file.originalname))
-});
 const uploadRoomImages = multer({
-  storage: roomImageStorage,
+  storage: getStorage('bliss-pg/rooms'),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB per image
   fileFilter: (req, file, cb) => {
     const allowed = /jpg|jpeg|png|webp/;

@@ -98,7 +98,7 @@ exports.createBooking = asyncHandler(async (req, res) => {
     for (let i = 0; i < names.length; i++) {
       let fileUrl = '';
       if (req.files && req.files.length > i) {
-        fileUrl = '/uploads/kyc/' + req.files[i].filename;
+        fileUrl = req.files[i].path;
       }
       kycMembers.push({
         name: names[i] || '',
