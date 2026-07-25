@@ -2683,9 +2683,8 @@ input[type="date"]:valid:not(:placeholder-shown) {
 /* --- Mobile Responsiveness Updates --- */
 @media (max-width: 768px) {
   /* Layout & Main Container */
-  .container {
-    padding: 1rem !important;
-  }
+  /* Note: container padding already handled by the primary 768px block above.
+     The !important was removed to avoid cascade conflict. */
   
   .admin-layout {
     flex-direction: column;
