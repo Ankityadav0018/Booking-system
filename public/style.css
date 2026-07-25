@@ -1133,37 +1133,389 @@ footer {
   text-decoration: underline;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-  .rooms-grid {
-    grid-template-columns: 1fr;
+/* ============================================
+   GLOBAL SAFETY RULES (applied at all widths)
+   ============================================ */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Hamburger toggle — hidden by default (shown via media query) */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+  background: none;
+  border: none;
+  z-index: 200;
+}
+.nav-toggle span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background-color: var(--text-primary);
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+/* Table scroll wrappers — applied globally so every table is safe on mobile */
+.table-responsive-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 8px;
+}
+
+/* ============================================
+   TABLET  (≤1024px)
+   ============================================ */
+@media (max-width: 1024px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
+  .management-sections {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .rooms-grid,
+  .rooms-grid-admin {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .admin-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+}
+
+/* ============================================
+   MOBILE  (≤768px) — main breakpoint
+   ============================================ */
+@media (max-width: 768px) {
+  /* --- Container --- */
+  .container {
+    padding: 0 16px;
+  }
+
+  main {
+    padding: 1rem 0;
+  }
+
+  /* --- Navbar: show hamburger, hide link row by default --- */
+  .nav-toggle {
+    display: flex;
+  }
+
+  .nav-links {
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: var(--card-bg);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    padding: 0.5rem 0 1rem;
+    z-index: 150;
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .nav-links a {
+    padding: 0.85rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 1rem;
+  }
+
+  .nav-links a:last-child {
+    border-bottom: none;
+  }
+
+  /* make the navbar container relative so the dropdown anchors correctly */
+  .navbar .container {
+    position: relative;
+  }
+
+  /* --- Page header --- */
+  .page-header {
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .page-header h1 {
+    font-size: 1.4rem;
+  }
+
+  /* --- Room grids --- */
+  .rooms-grid,
+  .rooms-grid-admin {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  /* --- Stats grid --- */
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .stat-card {
+    padding: 1rem;
+  }
+
+  .stat-content h3 {
+    font-size: 1.4rem;
+  }
+
+  /* --- Management cards --- */
+  .management-sections {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  /* --- Forms --- */
   .form-row {
     grid-template-columns: 1fr;
   }
 
-  .nav-links {
-    gap: 1rem;
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
   }
 
-  .page-header h1 {
-    font-size: 2rem;
+  .form-actions .btn {
+    width: 100%;
+    justify-content: center;
   }
 
   .booking-form-card,
   .payment-card {
-    padding: 1.5rem;
+    padding: 1.25rem;
+    border-radius: 12px;
   }
 
-  table {
+  .form-container {
+    padding: 1.25rem;
+    border-radius: 12px;
+  }
+
+  .booking-container,
+  .payment-container {
+    max-width: 100%;
+  }
+
+  .filters-section {
+    padding: 1.25rem;
+    border-radius: 12px;
+  }
+
+  .filters-form {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  /* --- Buttons: reduce huge desktop padding on mobile --- */
+  .btn {
+    padding: 0.75rem 1.25rem;
     font-size: 0.875rem;
   }
 
+  .btn-small {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8rem;
+  }
+
+  .success-actions,
+  .error-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .success-actions .btn,
+  .error-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* --- Success / Error pages --- */
+  .success-content,
+  .error-content {
+    padding: 2rem 1.25rem;
+    margin: 0 0.5rem;
+  }
+
+  .error-code {
+    font-size: 4rem;
+  }
+
+  /* --- Booking confirmation detail rows --- */
+  .detail-row {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .detail-row .label {
+    font-size: 0.8rem;
+  }
+
+  /* --- Summary items --- */
+  .summary-item {
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.5rem 0;
+  }
+
+  /* --- Tables: wrap ALL tables in a horizontal scroll zone --- */
+  table {
+    font-size: 0.82rem;
+    min-width: 600px; /* forces scroll rather than squeezing */
+  }
+
   th, td {
-    padding: 0.75rem 0.5rem;
+    padding: 0.65rem 0.5rem;
+    white-space: nowrap;
+  }
+
+  /* The .bookings-container already has overflow-x: auto,
+     but every other table on the site needs a wrapper. We achieve
+     this by making every direct table parent scrollable. */
+  .bookings-container,
+  .bookings-table-wrapper,
+  .table-responsive,
+  .table-responsive-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* --- Login card --- */
+  .login-card {
+    padding: 2rem 1.25rem;
+  }
+
+  /* --- Admin section header --- */
+  .admin-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+
+  .admin-section-header h2 {
+    font-size: 1.4rem;
+  }
+
+  .admin-section-actions {
+    width: 100%;
+  }
+
+  .admin-section-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* --- Admin actions bar --- */
+  .admin-actions {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* --- Booking details card --- */
+  .booking-details-card {
+    padding: 1.25rem;
+    margin: 1rem auto;
+  }
+
+  /* --- Rent pay page --- */
+  .rent-pay-container {
+    padding: 1.25rem;
+    margin: 1rem auto;
+  }
+
+  .rent-pay-container h1 {
+    font-size: 1.6rem;
+  }
+
+  /* --- Room admin actions --- */
+  .admin-room-actions {
+    flex-direction: column;
+  }
+
+  .admin-room-actions .btn {
+    width: 100%;
   }
 }
+
+/* ============================================
+   SMALL MOBILE  (≤480px)
+   ============================================ */
+@media (max-width: 480px) {
+  /* --- Typography scale-down --- */
+  .logo {
+    font-size: 1.2rem;
+  }
+
+  .page-header h1 {
+    font-size: 1.25rem;
+  }
+
+  /* --- Stats: single column on very small phones --- */
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* --- Room card padding --- */
+  .room-card {
+    padding: 1rem;
+  }
+
+  /* --- Full-width buttons everywhere --- */
+  .room-footer .btn,
+  .booking-form .btn,
+  .login-form .btn-block {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* --- QR code on rent page --- */
+  .qr-code-image {
+    width: 160px;
+    height: 160px;
+  }
+
+  /* --- Admin nav quick icons smaller --- */
+  .nav-icon {
+    font-size: 1.75rem;
+  }
+
+  .nav-label {
+    font-size: 0.7rem;
+  }
+
+  /* --- Reduce section padding --- */
+  .booking-form-card,
+  .payment-card,
+  .form-container,
+  .filters-section {
+    padding: 1rem;
+  }
+
+  /* --- Smaller table font --- */
+  table {
+    font-size: 0.75rem;
+  }
+}
+
 
 /* ============================================
    ENHANCED ADMIN DASHBOARD STYLES

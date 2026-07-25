@@ -114,7 +114,10 @@
   <nav class="navbar">
     <div class="container">
       <a href="/" class="logo">Room Booking</a>
-      <div class="nav-links">
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="nav-links">
         <% if (typeof isAuthenticated !=='undefined' && isAuthenticated) { %>
           <a href="/home">Home</a>
           <% if (typeof isAdmin !=='undefined' && isAdmin) { %>
@@ -138,6 +141,27 @@
       </div>
     </div>
   </nav>
+
+  <script>
+    // Hamburger menu toggle
+    document.addEventListener('DOMContentLoaded', function () {
+      var toggle = document.getElementById('nav-toggle');
+      var links  = document.getElementById('nav-links');
+      if (toggle && links) {
+        toggle.addEventListener('click', function () {
+          links.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', links.classList.contains('open'));
+        });
+        // Close menu when a link is clicked
+        links.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', function () {
+            links.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+    });
+  </script>
 
   <main class="container">
 
